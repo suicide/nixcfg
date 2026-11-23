@@ -70,8 +70,18 @@ sudo nixos-rebuild test --flake .#<hostname>
 
 ## SOPS Secrets
 
-Secrets are managed via [sops-nix](https://github.com/Mic92/sops-nix). Place
-your `age` key in `${HOME}/.config/sops/age/keys.txt`.
+Secrets are managed via [sops-nix](https://github.com/Mic92/sops-nix) and
+encrypted to `age` identities stored outside the repository. The active key file
+path is set by `sops.age.keyFile`; `~/.config/sops/age/keys.txt` is the current
+default.
+
+Each rotation gets its own dated file named `keys-YYYYMM.txt` (for example
+`~/.config/sops/age/keys-202611.txt`) so old identities remain available for
+rollback. Interactive commands must then select the active file explicitly:
+
+```shell
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
+```
 
 Ensure `__cfg.sops.enable = true;` is set in your configuration.
 
@@ -80,6 +90,9 @@ Ensure `__cfg.sops.enable = true;` is set in your configuration.
 ```shell
 nix run nixpkgs#sops -- secrets/users/psy.yaml
 ```
+
+See [SOPS Key Rotation](docs/sops-rotation.md) for key generation, the
+post-quantum migration, verification, and rollback.
 
 ## Secure Boot
 

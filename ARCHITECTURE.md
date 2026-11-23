@@ -97,11 +97,14 @@ configuration.
 We use [sops-nix](https://github.com/Mic92/sops-nix) to manage secrets.
 
 - **Workflow**: Secrets are encrypted using `age` keys.
-- **Key Source**: `age` keys are typically derived from the host's SSH host keys
-  (for system secrets) or a user-provided key (for user secrets).
+- **Key Source**: Every host references an age identity file through
+  `sops.age.keyFile`. NixOS hosts use
+  `/persist/home/psy/.config/sops/age/keys.txt`; Home Manager uses
+  `~/.config/sops/age/keys.txt`, which persistence maps to the same file on
+  Linux. Keys are not derived from SSH host keys.
 - **Storage**: Encrypted secrets are stored in `.yaml` files under `secrets/`,
   organized by domain: `secrets/hosts/<hostname>.yaml` for per-host secrets and
   `secrets/users/<username>.yaml` for per-user secrets.
-- **Decryption**: At runtime, SOPS decrypts the secrets using the private key
-  available on the system (e.g., in `/root/.config/sops/age/keys.txt` or derived
-  from SSH host key).
+- **Decryption**: During activation, sops-nix decrypts system secrets into
+  `/run/secrets/...` and Home Manager secrets into
+  `~/.config/sops-nix/secrets/...`.

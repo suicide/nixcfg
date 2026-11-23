@@ -18,7 +18,8 @@ To add a new NixOS machine to this flake:
    `modules/hosts/<hostname>.nix`, importing `./_<hostname>/configuration.nix`.
    See existing entrypoints (e.g., `psy-fw13.nix`) for the pattern.
 5. **Secrets**: If the host needs secrets, generate a `secrets/hosts/<hostname>.yaml`
-   and update `.sops.yaml` with the host's public SSH key (converted to age).
+   and add the host's age recipient to `.sops.yaml`. Point `sops.age.keyFile` at
+   the host's identity file.
 
 ## Adding New Modules
 
