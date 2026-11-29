@@ -29,7 +29,7 @@ in {
       config,
       ...
     }: let
-      keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
+      keyFile = "${config.home.homeDirectory}/.config/sops/age/keys-202611.txt";
       cfg = config.__cfg.sops;
     in {
       options = {

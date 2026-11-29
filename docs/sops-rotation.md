@@ -92,7 +92,7 @@ is inside the persisted home:
 /Users/psy/.config/sops/age/keys-202611.txt          # psy-mac
 ```
 
-### 3. Update recipients
+### 3. Update the creation rules
 
 Replace the recipient(s) in `.sops.yaml` with new hybrid public key(s). The
 access arrangement is preserved:
@@ -103,11 +103,15 @@ access arrangement is preserved:
   provide the private key to its holder. It only needs to be installed on a
   host whose configured key file should decrypt that secret.
 
-### 4. Re-encrypt all secret files
+### 4. Apply the recipients to existing files
 
-This rotates each SOPS data key instead of only rewrapping the existing one,
-which is what a post-quantum migration should do. Run with the **old** identity
-available, because the files still need to be decrypted:
+If a previous run already applied the recipients and rotated the data keys, the
+old identity can no longer decrypt them; skip to step 6 and verify instead.
+
+Run from the repository root so `.sops.yaml` creation rules resolve. This step
+rewraps the existing SOPS data key for the new recipients; it does not generate
+a new data key. It needs the **old** identity, because the current data key must
+be decrypted to rewrap it:
 
 ```shell
 set -euo pipefail
@@ -121,19 +125,39 @@ files=(
 )
 
 for f in "${files[@]}"; do
-  sops decrypt "$f" | sops encrypt --filename-override "$f" > "$f.tmp"
-  mv "$f.tmp" "$f"
+  sops updatekeys "$f"
 done
 ```
 
-`--filename-override` makes SOPS apply the creation rules for the real file
-path when reading from stdin. Writing to `.tmp` first avoids truncating a file
-if decryption fails.
+`sops updatekeys` prints the recipient changes and asks for confirmation. Hybrid
+recipients are several kilobytes each, so the diff is long; pass `-y` to skip the
+prompt once the change looks right. Review the result with `git diff` and use
+`git checkout -- <file>` if a file needs to be redone.
 
-### 5. Verify
+After a successful `updatekeys`, the old identity no longer decrypts the working
+copy of that file.
 
-Every intended recipient must decrypt every file it is meant to read. Test with
-only the new identity selected:
+### 5. Rotate the data keys
+
+Generate a fresh SOPS data key for every file and re-encrypt all values with it.
+Use the **new** identity; the old one no longer has access:
+
+```shell
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys-202611.txt"
+
+for f in "${files[@]}"; do
+  sops rotate --in-place "$f"
+done
+```
+
+`updatekeys` alone leaves the original data key in place, so this second step is
+required for a post-quantum migration. `sops rotate` also re-encrypts all values,
+so it must complete before any host is updated.
+
+### 6. Verify
+
+Every intended recipient must decrypt every file it is meant to read. In the same
+shell that defined `files`, test with only the new identity selected:
 
 ```shell
 for f in "${files[@]}"; do
@@ -154,7 +178,7 @@ Do not rely on the file metadata to enumerate recipients: current SOPS versions
 store the age data-key stanza as an encrypted `enc` block, not as readable
 recipient strings.
 
-### 6. Point the configuration at the new key file
+### 7. Point the configuration at the new key file
 
 Update each `sops.age.keyFile` reference:
 
@@ -162,7 +186,7 @@ Update each `sops.age.keyFile` reference:
 - `modules/hosts/_psy-fw13/sops.nix`.
 - `modules/hosts/_psy-work1/sops.nix`.
 
-### 7. Deploy and verify per host
+### 8. Deploy and verify per host
 
 The key file must be in place **before** applying the configuration. Apply one
 host at a time and confirm activation succeeded:
@@ -179,12 +203,13 @@ On macOS:
 sudo darwin-rebuild switch --flake .#psy-mac
 ```
 
-### 8. Retire the old identity
+### 9. Retire the old identity
 
-Only after every host is verified: remove the old key from online hosts, keep it
-in an offline archive, and note the date and which files it can decrypt. Keep the
-archive for as long as rollback to pre-migration generations or old Git history
-must remain possible.
+After step 4 the old identity can no longer decrypt the migrated files; it is
+retained only for old commits and old system generations. Once every host is
+verified, remove it from online hosts, keep it in an offline archive, and note
+the date and which files it can decrypt. Keep the archive for as long as
+rollback to pre-migration generations or old Git history must remain possible.
 
 ## Rollback
 
