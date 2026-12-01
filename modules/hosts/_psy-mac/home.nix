@@ -57,8 +57,8 @@ in {
         providers = (import ./ai/mmsai.nix) // (import ./ai/llmchat.nix);
         agents = let
           lightweightModel = "github-copilot/gpt-6-luna";
-          mediumWeightModel = "github-copilot/gpt-6-sol";
-          reviewerModel = "github-copilot/grok-4.7";
+          mediumWeightModel = "github-copilot/gpt-6.2-sol";
+          reviewerModel = "github-copilot/claude-opus-5.5";
         in {
           # Built in
           explore = {
