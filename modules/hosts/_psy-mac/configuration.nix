@@ -5,11 +5,11 @@
   ...
 }: {
   config = {
-    system.primaryUser = "psy";
+    system.primaryUser = "A342343";
 
-    users.users.psy = {
-      name = "psy";
-      home = "/Users/psy";
+    users.users.A342343 = {
+      name = "A342343";
+      home = "/Users/A342343";
       shell = pkgs.zsh;
     };
 

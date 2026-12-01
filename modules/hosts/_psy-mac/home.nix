@@ -9,8 +9,8 @@
 in {
   config = {
     home = {
-      username = "psy";
-      homeDirectory = "/Users/psy";
+      username = "A342343";
+      homeDirectory = "/Users/A342343";
     };
 
     programs.git = {

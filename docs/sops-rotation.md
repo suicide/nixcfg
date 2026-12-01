@@ -14,7 +14,7 @@ that configured path so older identities can be retained for rollback.
 | --- | --- | --- |
 | NixOS system secrets (`psy-fw13`, `psy-work1`) | `modules/hosts/_<host>/sops.nix` | `/persist/home/psy/.config/sops/age/keys.txt` |
 | Home Manager secrets (Linux) | `modules/services/sops.nix` | `~/.config/sops/age/keys.txt` |
-| Home Manager secrets (`psy-mac`) | `modules/services/sops.nix` | `/Users/psy/.config/sops/age/keys.txt` |
+| Home Manager secrets (`psy-mac`) | `modules/services/sops.nix` | `/Users/A342343/.config/sops/age/keys-202611.txt` |
 
 On the Linux hosts, `~/.config/sops` is persisted to
 `/persist/home/psy/.config/sops` by `modules/home/credentials.nix`, so the
@@ -89,7 +89,7 @@ is inside the persisted home:
 
 ```text
 /persist/home/psy/.config/sops/age/keys-202611.txt   # psy-fw13, psy-work1
-/Users/psy/.config/sops/age/keys-202611.txt          # psy-mac
+/Users/A342343/.config/sops/age/keys-202611.txt       # psy-mac
 ```
 
 ### 3. Update the creation rules
