@@ -15,6 +15,14 @@
 
     __cfg.sops.enable = true;
 
+    system.keyboard = {
+      enableKeyMapping = true;
+      swapCapsLockAndEscape = true;
+      swapLeftCtrlAndFn = true;
+    };
+
+    system.defaults.hitoolbox.AppleFnUsageType = "Do Nothing";
+
     system.stateVersion = 6;
   };
 }
