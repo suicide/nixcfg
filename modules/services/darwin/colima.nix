@@ -12,7 +12,7 @@
         profiles.default = {
           isActive = true;
           isService = false;
-          setDockerHost = true;
+          setDockerHost = false;
           mutableSettings = true;
           settings = {
             vmType = "vz";
