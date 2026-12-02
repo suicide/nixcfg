@@ -15,5 +15,13 @@
         lsof
       ];
     };
+
+    darwin.base = {pkgs, ...}: {
+      # Shadow macOS's /usr/bin/python3 xcrun stub so CLI tools (e.g. starship)
+      # resolving `python3` via PATH do not trigger the Apple Command Line Tools prompt.
+      environment.systemPackages = with pkgs; [
+        python3
+      ];
+    };
   };
 }

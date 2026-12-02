@@ -12,6 +12,7 @@
     };
     system = "aarch64-darwin";
     modules = [
+      config.internal.modules.darwin.base
       config.internal.modules.darwin.nix
       config.internal.modules.darwin.gc
       config.internal.modules.darwin.sops
