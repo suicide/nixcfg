@@ -32,6 +32,8 @@ in {
 
     __cfg.sops.enable = enableSops;
 
+    __cfg.browser.librewolf.default = true;
+
     programs.ssh = let
       secrets = "~/.config/sops-nix/secrets/ssh";
     in {
