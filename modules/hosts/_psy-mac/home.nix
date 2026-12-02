@@ -11,6 +11,12 @@ in {
     home = {
       username = "A342343";
       homeDirectory = "/Users/A342343";
+      packages = with pkgs; [
+        glab
+        jira-cli-go
+        forgejo-cli
+        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.confluence-cli
+      ];
     };
 
     programs.git = {

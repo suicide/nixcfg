@@ -12,6 +12,7 @@
       formatter = pkgs.alejandra;
 
       packages.yt-dlp-streamtape = pkgs.callPackage ../../packages/yt-dlp-streamtape {};
+      packages.confluence-cli = pkgs.callPackage ../../packages/confluence-cli {};
     };
   };
 }
