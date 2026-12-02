@@ -1,7 +1,11 @@
 {...}: {
   internal.modules = {
     darwin.appearance = {
-      system.defaults.dock.autohide = true;
+      system.defaults.dock = {
+        autohide = true;
+        tilesize = 24;
+        magnification = false;
+      };
 
       # dark mode
       system.defaults.NSGlobalDomain.AppleInterfaceStyle = "Dark";
