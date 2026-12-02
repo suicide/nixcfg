@@ -38,7 +38,7 @@ in {
       secrets = "~/.config/sops-nix/secrets/ssh";
     in {
       extraConfig = ''
-        Include ${config.home.homeDirectory}/.colima//ssh_config
+        Include ${config.home.homeDirectory}/.colima/ssh_config
       '';
 
       settings = lib.mkIf enableSops {

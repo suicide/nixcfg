@@ -21,7 +21,6 @@
       config.internal.modules.darwin.finder
       config.internal.modules.darwin.brew
       config.internal.modules.darwin.apps
-      config.internal.modules.darwin.colima
       ./_psy-mac/configuration.nix
     ];
   };

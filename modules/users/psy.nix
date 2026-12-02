@@ -143,6 +143,7 @@ in {
           flakePartsConfig.internal.modules.home.fonts
 
           # Darwin-specific applications
+          flakePartsConfig.internal.modules.home.colima
           flakePartsConfig.internal.modules.home."container-tools"
           flakePartsConfig.internal.modules.home.utm
 
