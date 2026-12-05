@@ -17,10 +17,12 @@
     };
 
     darwin.base = {pkgs, ...}: {
-      # Shadow macOS's /usr/bin/python3 xcrun stub so CLI tools (e.g. starship)
-      # resolving `python3` via PATH do not trigger the Apple Command Line Tools prompt.
+      # Shadow macOS's /usr/bin/* xcrun stubs so CLI tools (e.g. starship)
+      # resolving them via PATH do not trigger the Apple Command Line Tools prompt.
       environment.systemPackages = with pkgs; [
         python3
+        clang
+        gnumake
       ];
     };
   };
