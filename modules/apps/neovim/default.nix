@@ -1,14 +1,14 @@
-{lib, ...}: {
+{...}: let
+  # Home-relative. Neovim resolves it against $HOME; impermanence bind-mounts it.
+  undoDir = ".vim/undodir";
+in {
   internal.modules = {
     home.neovim = {
-      config,
-      pkgs,
-      inputs,
-      ...
-    }: {
       imports = [
         ./_neovim.nix
       ];
+
+      _module.args.undoDir = undoDir;
     };
 
     # Linux-only mcphub module, separately selectable.
@@ -32,7 +32,7 @@
           users.${config.__cfg.mainUser} = {
             directories = [
               ".local/share/nvim"
-              ".vim/undodir"
+              undoDir
               ".config/github-copilot" # copilot.vim auth
             ];
           };

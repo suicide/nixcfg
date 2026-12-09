@@ -3,6 +3,7 @@
   pkgs,
   config,
   inputs,
+  undoDir,
   ...
 }: let
   cfg = config.__cfg.neovim;
@@ -93,6 +94,7 @@ in {
               # enforce same opencode package
               inherit (cfg) opencodePackage;
             };
+            undo.directory = undoDir;
           };
         };
         nvim = inputs.neovim.packages.${pkgs.stdenv.hostPlatform.system}.neovimCustom {
