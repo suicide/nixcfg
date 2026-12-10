@@ -261,6 +261,8 @@ in {
             (mkBind (lua ''shiftMod .. " + C"'') (lua "hl.dsp.window.close()"))
             (mkExecBind "CTRL + ALT + L" "loginctl lock-session")
             (mkExecBind "CTRL + ALT + A" "keep-awake toggle")
+            (mkBindWithOptions (lua ''shiftMod .. " + ALT + S"'') (lua ''hl.dsp.exec_cmd("systemctl suspend")'') {locked = true;})
+            (mkBindWithOptions (lua ''shiftMod .. " + ALT + H"'') (lua ''hl.dsp.exec_cmd("systemctl hibernate")'') {locked = true;})
             (mkBind (lua ''shiftMod .. " + F"'') (lua ''hl.dsp.window.float({ action = "toggle" })''))
             (mkBind (lua ''mod .. " + T"'') (lua ''hl.dsp.window.pin({ action = "toggle" })''))
             (mkBind (lua ''mod .. " + F"'') (lua "hl.dsp.window.fullscreen()"))
