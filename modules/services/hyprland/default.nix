@@ -1,12 +1,7 @@
 {...}: {
   internal.modules = {
-    # Existing NixOS hyprland service (cachix config).
     nixos.hyprland = {
-      nix.settings = {
-        substituters = ["https://hyprland.cachix.org"];
-        trusted-substituters = ["https://hyprland.cachix.org"];
-        trusted-public-keys = ["hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="];
-      };
+      __cfg.nix.caches.hyprland.enable = true;
     };
 
     home.hyprland = {

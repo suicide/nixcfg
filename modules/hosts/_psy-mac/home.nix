@@ -57,6 +57,7 @@ in {
     __cfg.opencode = {
       mcp = {
         searxng.enable = false;
+        browse.enable = true;
       };
     };
 

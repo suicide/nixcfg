@@ -92,11 +92,25 @@
                 description = "grep_app mcp url";
               };
             };
+            browse = {
+              enable = lib.mkOption {
+                type = lib.types.bool;
+                default = false;
+                description = "Enable OpenCode Browse MCP server";
+              };
+              package = lib.mkOption {
+                type = lib.types.package;
+                default = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode-browse;
+                description = "The opencode-browse package to use";
+              };
+            };
           };
         };
       };
 
       config = lib.mkIf cfg.enable {
+        home.packages = lib.optional cfg.mcp.browse.enable cfg.mcp.browse.package;
+
         programs.opencode = {
           enable = cfg.enable;
           package = cfg.package;
@@ -152,6 +166,10 @@
                 type = "remote";
                 url = cfg.mcp.grepApp.url;
               };
+              browse = lib.mkIf cfg.mcp.browse.enable {
+                type = "local";
+                command = ["${lib.getExe cfg.mcp.browse.package}" "mcp"];
+              };
             };
 
             permissions = permissions.shared;
@@ -186,6 +204,7 @@
           users.${config.__cfg.mainUser} = {
             directories = [
               ".local/share/opencode" # opencode (auth in `auth.json`)
+              ".local/share/browse" # opencode-browse pairing keys and relay token
             ];
           };
         };

@@ -98,6 +98,11 @@
       flake = false;
     };
 
+    # AI coding agents and tools (no nixpkgs.follows so cache.numtide.com hits)
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+    };
+
     # my nvf neovim
     neovim = {
       url = "github:suicide/nvim-nvf";

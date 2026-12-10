@@ -14,6 +14,7 @@
     };
 
     __cfg.sops.enable = true;
+    __cfg.nix.caches.numtide.enable = true;
 
     system.keyboard = {
       enableKeyMapping = true;
