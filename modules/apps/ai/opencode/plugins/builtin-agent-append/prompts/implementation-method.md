@@ -5,6 +5,6 @@
 - Start with focused validation. Broaden to contract, integration, consumer, or runtime checks when changed boundaries and risks warrant them.
 - Before repeating an expensive check, diagnose the failure and use cheaper focused or contract checks if they can reliably detect it. Do not retry unchanged failures without new evidence or a meaningful correction.
 - Update documentation when behavior, interfaces, configuration, setup, or operations change.
-- Before returning, reread the request, inspect the complete task diff and affected references, apply the Engineering Principles comment check, verify requirements coverage, and fix issues found.
+- Before returning, reread the request, inspect the full task diff and affected references for duplication, scope creep, and comment hygiene (per Engineering Principles), verify requirements coverage, and fix issues found.
 - Report unrelated validation failures separately. Do not fix them without authorization.
 - Report exact checks and results. Distinguish passed, failed, and unexecuted validation; never claim evidence you do not have.
