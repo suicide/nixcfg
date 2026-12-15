@@ -20,6 +20,7 @@
       # Shadow macOS's /usr/bin/* xcrun stubs so CLI tools (e.g. starship)
       # resolving them via PATH do not trigger the Apple Command Line Tools prompt.
       environment.systemPackages = with pkgs; [
+        git
         python3
         clang
         gnumake
