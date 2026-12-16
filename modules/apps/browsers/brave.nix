@@ -27,6 +27,7 @@
             "https://[*.]discord.com"
             "https://[*.]excalidraw.com"
             "https://[*.]farcaster.xyz"
+            "https://[*.]fastmail.com"
             "https://[*.]feedly.com"
             "https://[*.]get-it.us"
             "https://[*.]github.com"
