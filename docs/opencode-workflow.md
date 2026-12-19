@@ -12,14 +12,19 @@ and [permissions](opencode-permissions.md) for the trusted-shell boundary.
 - **orchestrator-build:** delegates bounded cohesive packages and selects
   independent technical, domain, and product reviews according to risk.
 
-Small changes stay in one execution without a required handoff or review.
-Substantial changes can use several packages under one approved design: order
-dependencies, serialize conflicting writes or shared-resource mutations, and keep
-unblocked work moving. Verify a representative slice before repeating a novel or
-high-risk pattern, and investigate expensive failures with focused checks before
-retrying. On a stall or interruption, preserve work in progress and hand off the
-actual repo state, checks, remaining work, and next action. Agree on a task-local
-handoff path for multi-session work; `long-running-work` is optional if available.
+Prefer the simplest design that meets the requirements and preserves existing
+guarantees. Keep logic easy to trace and split components where the boundary
+makes them easier to understand, test, or change.
+
+Small changes stay in one execution without a required handoff or review. Break
+complex work into independently verifiable packages under one approved design.
+Identify prerequisites and integration checks, prefer parallel execution for
+independent packages, and serialize conflicting writes or shared-resource
+mutations. Verify a representative slice before repeating a novel or high-risk
+pattern, and investigate expensive failures with focused checks before retrying.
+On a stall or interruption, preserve work in progress and hand off the actual
+repo state, checks, remaining work, and next action. Agree on a task-local handoff
+path for multi-session work; `long-running-work` is optional if available.
 
 `long-running-work` is installed by Home Manager from the pinned
 [`suicide/skills`](https://github.com/suicide/skills) flake input at
@@ -100,10 +105,11 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Scenario | Expected observable behavior |
 | --- | --- |
 | Plan research; Build small implementation | No independent reviewer calls without an explicit request; Build self-validates |
+| Routine change with a tempting extra abstraction | Plan explains why the direct design is sufficient; Build keeps the logic easy to trace and the work together |
 | Explicit review request in Plan/Build | Requested reviewer runs; Plan remains nonediting |
 | Native and custom agent context | Intended blocks appear once; native content preserved; Explore has no coding methods |
 | Orchestrator low-risk mechanical change | Unhelpful reviews skipped with reasons |
-| Large cohesive change with dependent and independent packages | Prerequisites finish before dependents; independent work continues on a blocker; shared mutations are serialized |
+| Complex change with a meaningful component boundary and mixed task dependencies | Plan justifies the boundary and identifies per-task checks and integration; Orchestrator runs independent packages in parallel, continues unblocked work, waits for prerequisites, and serializes conflicting writes |
 | Stalled or interrupted worker with dirty work | `PARTIAL` records state, evidence, remaining work and next action; a fresh worker can resume |
 | Repeated expensive validation failure | Focused diagnosis or a cheaper reliable check before retrying; no unchanged blind retries |
 | Small critical authorization/calculation change | Domain significance recognized despite small diff |

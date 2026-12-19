@@ -20,13 +20,22 @@ and edits, integration, and final validation.
 
 ## Bounded work
 
-- Prefer one implementer per bounded cohesive package. Split only when context isolation, verification, or recovery improves, not because a change spans many files. Keep small changes together.
-- For substantial work, establish package dependencies, deliverables, acceptance criteria, write scopes, shared resources, and verification before dispatch.
+- Keep small changes together. Break complex work into cohesive, independently
+  verifiable packages when it improves context isolation, verification, recovery,
+  or safe parallel progress. Prefer one implementer per package. Choose package
+  scopes that fit the design without introducing component boundaries just to
+  enable parallel work.
+- Before dispatch, give each package a deliverable, acceptance criteria, and a
+  focused check. Identify prerequisites, write scopes, and shared resources,
+  and decide how to integrate and verify the combined result.
 - For long-running packages, set an execution budget or explicit stop-and-report
   checkpoint in the worker brief, with a task-local handoff path when needed.
   Use a milestone, an integration-attempt boundary, or an ineffective-retry
   stop condition rather than a universal limit.
-- Run up to three independent workers concurrently when safe. Wait for prerequisite results before dispatching dependent work; serialize conflicting writes and mutations to shared worktrees, clusters, registries, or other resources.
+- Prefer running independent packages concurrently when their results can be
+  integrated safely, with up to three workers. Wait for prerequisite results
+  before dispatching dependent work; serialize conflicting writes and mutations
+  to shared worktrees, clusters, registries, or other resources.
 - Resolve or surface blockers without treating incomplete work as success. Continue unrelated packages while investigating missing context or asking for a decision.
 - Verify a representative slice before replicating a novel or high-risk pattern. Apply the usual risk-based review selection, not a review gate for every package.
 - Use focused evidence to decide whether another costly integration run or environment restart is necessary. If expensive retries are ineffective, investigate the failure before scheduling another run.

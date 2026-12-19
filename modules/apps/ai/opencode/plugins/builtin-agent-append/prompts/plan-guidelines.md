@@ -12,11 +12,20 @@
 
 - Ground proposed behavior, acceptance criteria, constraints, and validation in the request, repository evidence, and relevant specs or ADRs.
 - Treat approved decisions as the baseline. Surface unresolved material product, domain, or architecture decisions with evidence, alternatives, and tradeoffs; do not invent missing requirements.
-- Keep small changes together. Split work when it materially improves context
-  isolation, verification, or recovery. For high-risk migrations or repeated
-  patterns, identify critical dependencies and plan early verification of a
-  representative slice before scaling. Leave slice implementation and
-  integration runs to the execution agent.
+- Recommend the simplest viable design and explain why it meets the requirements.
+  When a more complex alternative is a serious contender, name the concrete
+  constraint or tradeoff that would justify it. Explain why any proposed
+  component boundaries make the design easier to understand, test, or change.
+  For routine changes, a short rationale is enough.
+- Keep small changes together. Break complex work into cohesive, independently
+  verifiable tasks with a deliverable and a focused check for each. In the plan,
+  group tasks that can run safely in parallel and show what must happen before
+  and after each group. Call out shared files or resources that require
+  sequencing and how to integrate and verify the result. Choose design
+  boundaries for maintainability rather than to create parallel work.
+- For high-risk migrations or repeated patterns, plan early verification of a
+  representative slice before scaling. Leave implementation and integration runs
+  to the execution agent.
 - Own synthesis and ADR assessment. Recommend durable specs or ADRs only when justified by repository conventions and the change.
 
 ## Final implementation plan
