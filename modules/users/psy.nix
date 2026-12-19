@@ -34,6 +34,7 @@ in {
         flakePartsConfig.internal.modules.nixos.opencode
         flakePartsConfig.internal.modules.nixos."copilot-cli"
         flakePartsConfig.internal.modules.nixos."antigravity-cli"
+        flakePartsConfig.internal.modules.nixos."claude-code"
         flakePartsConfig.internal.modules.nixos."github-cli"
 
         flakePartsConfig.internal.modules.nixos."crypto-wallets"
@@ -96,6 +97,7 @@ in {
           flakePartsConfig.internal.modules.home.opencode
           flakePartsConfig.internal.modules.home."copilot-cli"
           flakePartsConfig.internal.modules.home."antigravity-cli"
+          flakePartsConfig.internal.modules.home."claude-code"
 
           flakePartsConfig.internal.modules.home.misc
 

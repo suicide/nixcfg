@@ -10,6 +10,7 @@
   in {
     __cfg = {
       sops.enable = true;
+      claude-code.enable = true;
 
       hyprland = {
         enable = true;
