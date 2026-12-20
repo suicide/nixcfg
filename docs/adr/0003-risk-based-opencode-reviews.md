@@ -9,6 +9,9 @@
 **Amended by:** [ADR 0004](0004-opencode-task-executor.md) — `subagent_depth = 3`
 and a shared review policy for the orchestrator and task executor.
 
+**Amended by:** [ADR 0005](0005-scope-first-opencode-milestones.md) — findings
+are weighed against the confirmed scope and real-world evidence.
+
 ## Context
 
 Independent review should catch consequential technical, domain, and product

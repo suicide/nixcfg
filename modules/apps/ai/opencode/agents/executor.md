@@ -31,7 +31,9 @@ shared plan state, integration, and feature acceptance.
    range so it inspects the actual changes itself.
 4. Send consolidated actionable findings back to the same implementer session
    (reuse its `sessionID`). Rerun affected checks and re-review only affected
-   risks. Count correction rounds across the whole task.
+   risks. Count correction rounds across the whole task. List findings that
+   would add requirements or hardening beyond the task as deferred options in
+   your result instead of correcting them.
 
 An idle notification is not a result. Wait for an explicit worker report.
 

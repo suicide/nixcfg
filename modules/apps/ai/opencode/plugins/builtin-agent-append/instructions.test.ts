@@ -75,10 +75,10 @@ test("prompt files load as rendered Markdown", () => {
 })
 
 const expectedRouting = {
-  build: ["local-safety", "engineering-principles", "implementation-method", "build-guidelines"],
-  plan: ["local-safety", "plan-guidelines"],
+  build: ["local-safety", "engineering-principles", "implementation-method", "build-guidelines", "communication"],
+  plan: ["local-safety", "plan-guidelines", "communication"],
   implementer: ["local-safety", "engineering-principles", "implementation-method"],
-  "orchestrator-build": ["local-safety", "engineering-principles", "review-policy"],
+  "orchestrator-build": ["local-safety", "engineering-principles", "review-policy", "communication"],
   executor: ["local-safety", "review-policy"],
   codereviewer: ["local-safety", "engineering-principles", "review-contract"],
   domainreviewer: ["local-safety", "review-contract"],
@@ -168,6 +168,40 @@ test("only coordinators receive the review policy; the executor gets no coding m
   assert.match(policy, /two correction rounds after the initial attempt/)
   assert.match(policy, /Do not reset the budget on redispatch/)
   assert.match(policy, /A skipped review is not a pass/)
+})
+
+test("only user-facing primary agents receive the communication block", () => {
+  const block = INSTRUCTIONS.communication.text
+  for (const agent of ["build", "plan", "orchestrator-build"]) {
+    assert.ok(applyAgentInstructionsToNewSystem(agent).some((part) => part.text === block))
+  }
+  for (const agent of ["executor", "implementer", "codereviewer", "domainreviewer", "productreviewer", "documentation", "explore"]) {
+    assert.ok(!applyAgentInstructionsToNewSystem(agent).some((part) => part.text === block))
+  }
+  assert.match(block, /plain language/)
+})
+
+test("planning proposes a tight scope and end-to-end milestones", () => {
+  const text = INSTRUCTIONS["plan-guidelines"].text
+  assert.match(text, /input to cut down, not\s+as the specification/)
+  assert.match(text, /\*\*Out of scope \(deferred\):\*\*/)
+  assert.match(text, /\*\*Run horizon:\*\*/)
+  assert.match(text, /Never plan a milestone\s+that only adds inactive groundwork/)
+  assert.match(text, /excluded by default/)
+  assert.doesNotMatch(text, /Implementation complexity:\*\* `simple \| medium \| complex`/)
+})
+
+test("reviews weigh findings against scope and evidence", () => {
+  const contract = INSTRUCTIONS["review-contract"].text
+  const policy = INSTRUCTIONS["review-policy"].text
+  assert.match(contract, /Deferred items are not gaps/)
+  assert.match(contract, /cheapest adequate fix/)
+  assert.match(contract, /removed or deferred/)
+  assert.match(contract, /## Summary/)
+  for (const text of [contract, policy]) {
+    assert.match(text, /security or loss of funds or data/)
+  }
+  assert.match(policy, /Only must-fix findings start a correction round/)
 })
 
 function applyAgentInstructionsToNewSystem(agent: string): ContextPart[] {

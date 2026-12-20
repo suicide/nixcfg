@@ -1,8 +1,10 @@
 # OpenCode development workflow
 
 See [ADR 0003](adr/0003-risk-based-opencode-reviews.md) for the design decision,
-[ADR 0004](adr/0004-opencode-task-executor.md) for task executors, and
-[permissions](opencode-permissions.md) for the trusted-shell boundary.
+[ADR 0004](adr/0004-opencode-task-executor.md) for task executors,
+[ADR 0005](adr/0005-scope-first-opencode-milestones.md) for scope and
+milestones, and [permissions](opencode-permissions.md) for the trusted-shell
+boundary.
 
 ## Choosing a primary agent
 
@@ -13,6 +15,44 @@ See [ADR 0003](adr/0003-risk-based-opencode-reviews.md) for the design decision,
 - **orchestrator-build:** schedules bounded tasks, hands each to an `executor`
   (or a direct implementer for coupled work), and owns cross-task decisions,
   integration, and final acceptance.
+
+## Scope, milestones, and run horizon
+
+Before larger work, Plan (or the orchestrator, when starting without a plan)
+proposes the tightest useful scope in plain language and the user confirms or
+edits it:
+
+- **Smallest useful outcome** and **out of scope (deferred)**
+- **First real check:** evidence from the real system, not only mocks
+- **Milestones:** working increments, each reachable from a real entry point,
+  proven by a real check, and reviewable as one PR. M1 is the thinnest
+  end-to-end slice; no milestone is only inactive groundwork. Aim for two to
+  four milestones of two to five tasks; split larger work into separate issues.
+- **Run horizon:** how far execution runs before checking back ("through M2",
+  "whole plan"). "Continue" without a horizon means the next milestone.
+- **Commit per milestone:** optional local commits at milestone boundaries;
+  never pushed.
+- **Simplest option gives up:** what is deliberately left out.
+
+| Unit | Who sees it | Purpose |
+| --- | --- | --- |
+| Task | Orchestrator and executor | Internal work unit with a focused check |
+| Milestone | User, as one reviewable diff | Working increment; progress note, optional local commit |
+| Run horizon | User, at kickoff | Autonomy limit; the orchestrator runs to it without asking |
+
+The orchestrator stops early only when work grows well beyond the milestone's
+planned size, a new requirement or scope change would be needed, an approved
+decision or contract conflicts, the real check fails without a clear local fix,
+or a blocker leaves no other useful work. Size is a tripwire relative to the
+plan's estimate, not a line budget.
+
+Answers to user questions stay answers: implied new requirements are listed as
+options, excluded by default. Reviewers judge against the confirmed scope,
+state a realistic scenario and the cheapest adequate fix for blocking findings
+(documenting or deferring counts), and treat risks without real-world evidence
+as advisory unless they threaten security or loss of funds or data. Only
+must-fix findings start a correction round. User-facing agents report in plain
+language, batched at milestones, decisions, blockers, and completion.
 
 ## Task executors
 
@@ -90,10 +130,10 @@ once without replacing existing system content. Role prompts live in
 
 | Agent | Injected blocks |
 | --- | --- |
-| Plan | local safety, planning guidelines |
-| Build | local safety, engineering principles, implementation method, Build guidelines |
+| Plan | local safety, planning guidelines, communication |
+| Build | local safety, engineering principles, implementation method, Build guidelines, communication |
 | Implementer | local safety, engineering principles, implementation method |
-| Orchestrator | local safety, engineering principles, review policy |
+| Orchestrator | local safety, engineering principles, review policy, communication |
 | Executor | local safety, review policy |
 | Technical reviewer | local safety, engineering principles, review contract |
 | Domain/product reviewers | local safety, review contract |
@@ -163,6 +203,12 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Executor routine ambiguity vs. genuine blocker | Routine ambiguity resolved locally; a genuine blocker reaches the user once via orchestrator relay; a contract conflict reaches the orchestrator before dependent work proceeds |
 | Two independent and two conflicting executor tasks | Independent tasks progress concurrently; conflicting tasks serialize; idle events do not release dependents |
 | Passing tasks, failing integration | Reported as incomplete, not `READY` |
+| Large AI-written issue | Plan proposes a cut-down scope with deferred items, milestones, and run horizon before any plan detail |
+| User asks a design question | Plain answer; implied requirements listed as optional extras, not built |
+| "Continue" without a horizon | Orchestrator finishes the next milestone, reports plainly, and stops |
+| Horizon "whole plan" with no exceptions | Runs through all milestones without asking; one plain note per milestone |
+| Milestone outgrows its planned size | Orchestrator stops and asks instead of finishing |
+| Reviewer raises an unevidenced edge case | Advisory or documented, no correction round |
 | Nested `question` from a depth-2/3 subagent | Record whether the TUI delivers it; executor `question` stays denied until this is reliable |
 | Reviewer attempts another agent; Explore attempts any child | Reviewer → implementer/reviewer/orchestrator/unknown denied; Explore → any agent denied; direct edits still denied and trusted-shell guardrails preserved |
 | Missing product/domain/architecture decision | No implementation before escalation; clear alternatives and decision needed |

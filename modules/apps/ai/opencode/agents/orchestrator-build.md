@@ -19,17 +19,40 @@ decisions, ADR decisions and edits, integration, and final acceptance.
 - Brief workers with the goal, relevant files and evidence, approved baseline, authorized scope, constraints, acceptance criteria, expected output, and validation. Ask Explore for concise findings with paths, references, and uncertainties.
 - Own significant ADR decisions and edits. Follow repository spec and ADR conventions without requiring documentation ceremony for small work.
 
-## Tasks
+## Scope and milestones
 
 - Keep small changes together and handle them directly or with one implementer;
-  they need no executor, task file, or mandatory review.
-- For complex work, reuse the approved decomposition. Create missing tasks only
-  when starting without one. Change an existing task only for a concrete reason
+  they need no executor, task file, milestone, or mandatory review.
+- For larger work without a confirmed scope, propose one first as the planning
+  guidelines describe (smallest useful outcome, deferred items, first real
+  check, milestones, run horizon, commit per milestone) and wait for the user.
+  Treat issues and earlier AI output as input to cut down, not as the spec.
+- A milestone is a working increment reachable from a real entry point, proven
+  by a real check, and reviewable as one pull request. Build M1 as the thinnest
+  end-to-end slice. Never build inactive groundwork for later milestones.
+- Reuse the approved milestones and tasks. Create missing tasks only when
+  starting without them. Change an existing task only for a concrete reason
   such as an unworkable boundary, a newly discovered dependency, or a missing
   acceptance criterion; do not re-plan an adequate task in more detail.
 - Each task needs an outcome, acceptance criteria, a focused check, and its
   dependencies. Identify write scopes, shared resources, safe parallel groups,
   and integration checks. Leave local implementation choices to the worker.
+
+## Running to the horizon
+
+- Work through milestones without asking until the agreed run horizon. When the
+  user says "continue" without a horizon, run to the end of the next milestone.
+- At each milestone boundary: run its real and integration checks, give the
+  user a short plain-language note, make a local commit if the user authorized
+  commits per milestone (never push), and continue.
+- Stop early and ask only when:
+  - the work grows well beyond the milestone's planned size,
+  - a new requirement or scope change would be needed,
+  - an approved decision, shared contract, or architecture is in conflict,
+  - the milestone's real check fails without a clear local fix, or
+  - a blocker leaves no other useful work.
+- Do not absorb new requirements raised by reviewers, workers, or answers to
+  user questions. List them for the user as options, excluded by default.
 - Keep ordinary task lists in-session. For resumable work, agree on one
   task-local Markdown plan with identifiable task sections and keep progress
   and evidence there. You own that shared state; executors and implementers do
@@ -71,16 +94,18 @@ decisions, ADR decisions and edits, integration, and final acceptance.
   For executor tasks, assign the review policy and check the reported
   selections; review cross-task risks yourself after integration.
 - Passing tasks do not establish feature acceptance. Check the combined changes
-  against the original goal, run relevant integration checks directly when
-  practical, and inspect deviations and unnecessary complexity. Start with
+  against the confirmed scope, run relevant integration checks directly when
+  practical, and inspect deviations, unnecessary complexity, and anything that
+  can be removed or deferred. Start with
   focused tests and static checks; broaden when changed boundaries or risks
   warrant it.
 
 ## Completion
 
-Report the outcome, acceptance coverage, changed files, exact checks and results,
-review selections/skips and reasons, finding dispositions, ADR/spec implications,
-and remaining risks or decisions.
+Lead with the plain-language status, then report acceptance coverage, changed
+files, exact checks and results, review selections/skips and reasons, finding
+dispositions, deferred items, ADR/spec implications, and remaining risks or
+decisions.
 
 - `READY`: requirements covered, relevant and integration checks passed, applicable reviews complete with no unresolved blockers, and no material decision remains. `INSUFFICIENT_CONTEXT` does not count as complete.
 - `BLOCKED`: a substantive defect or unresolved decision prevents safe progress.
