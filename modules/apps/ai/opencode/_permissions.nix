@@ -96,20 +96,47 @@ let
       effect = "deny";
     }
   ];
+
+  delegateOnlyTo = targets:
+    noDelegation
+    ++ map (resource: {
+      action = "subagent";
+      inherit resource;
+      effect = "allow";
+    })
+    targets;
 in {
   inherit shared;
 
-  # Append after nonEditing: the last matching rule wins.
-  reviewerDelegation =
-    noDelegation
-    ++ [
-      {
-        action = "subagent";
-        resource = "explore";
-        effect = "allow";
-      }
-    ];
+  # Append after any broad allowance: the last matching rule wins.
+  exploreOnlyDelegation = delegateOnlyTo ["explore"];
   researchDelegation = noDelegation;
+
+  # The executor coordinates one task through workers. It reads assignments and
+  # launches the listed agents; every other tool, including shell, edits, Code
+  # Mode, MCP, and user questions, is denied. Blockers go back to the parent.
+  executor =
+    [
+      {
+        action = "*";
+        resource = "*";
+        effect = "deny";
+      }
+    ]
+    ++ map (action: {
+      inherit action;
+      resource = "*";
+      effect = "allow";
+    }) ["read" "glob" "grep"]
+    ++ sensitiveReads
+    ++ directories
+    ++ delegateOnlyTo [
+      "implementer"
+      "codereviewer"
+      "domainreviewer"
+      "productreviewer"
+      "explore"
+    ];
 
   # Override Explore's built-in tool denials, then restore shared guardrails.
   # Only direct edits are blocked; shell/MCP execution is not containment.

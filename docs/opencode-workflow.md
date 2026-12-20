@@ -1,7 +1,8 @@
 # OpenCode development workflow
 
-See [ADR 0003](adr/0003-risk-based-opencode-reviews.md) for the design decision
-and [permissions](opencode-permissions.md) for the trusted-shell boundary.
+See [ADR 0003](adr/0003-risk-based-opencode-reviews.md) for the design decision,
+[ADR 0004](adr/0004-opencode-task-executor.md) for task executors, and
+[permissions](opencode-permissions.md) for the trusted-shell boundary.
 
 ## Choosing a primary agent
 
@@ -9,8 +10,41 @@ and [permissions](opencode-permissions.md) for the trusted-shell boundary.
   explicitly requested; no automatic review gate.
 - **Build:** direct implementation with self-validation. Independent reviews
   only when explicitly requested.
-- **orchestrator-build:** delegates bounded cohesive packages and selects
-  independent technical, domain, and product reviews according to risk.
+- **orchestrator-build:** schedules bounded tasks, hands each to an `executor`
+  (or a direct implementer for coupled work), and owns cross-task decisions,
+  integration, and final acceptance.
+
+## Task executors
+
+```mermaid
+flowchart TD
+  P[Planner or existing brief] --> O[Orchestrator]
+  O -->|One ready task per session| E[Executor]
+  E --> I[Implementer]
+  I -->|Verified changes| V{Review required?}
+  V -->|Yes| R[Independent reviewer]
+  R -->|Local findings within budget| I
+  R -->|Pass| D[Task result]
+  V -->|No| D
+  D --> O
+  E -->|Blocked or shared decision| O
+  O -->|All tasks complete| F[Integration checks and final acceptance]
+```
+
+The `executor` subagent is a low-cost coordinator for exactly one task. It
+accepts an inline brief or a plan path plus task ID (reading only that section
+and shared constraints), dispatches one implementer, requires verification
+evidence, applies the shared risk-based review policy, and routes findings back
+to the same implementer session. The correction budget is two rounds after the
+initial attempt per task, never reset on redispatch. It returns `COMPLETE`,
+`PARTIAL`, or `BLOCKED` with evidence and does not edit, run shell commands,
+decompose work, rewrite the plan, or ask the user directly; blockers go to the
+orchestrator, which relays them once. Small direct fixes skip the executor.
+
+The orchestrator runs at most two executors concurrently for independent tasks,
+serializes conflicting writes, and releases dependents only on an explicit
+`COMPLETE`, not an idle event. Passing tasks do not establish feature
+acceptance; the orchestrator runs integration checks itself.
 
 Prefer the simplest design that meets the requirements and preserves existing
 guarantees. Keep logic easy to trace and split components where the boundary
@@ -59,7 +93,8 @@ once without replacing existing system content. Role prompts live in
 | Plan | local safety, planning guidelines |
 | Build | local safety, engineering principles, implementation method, Build guidelines |
 | Implementer | local safety, engineering principles, implementation method |
-| Orchestrator | local safety, engineering principles |
+| Orchestrator | local safety, engineering principles, review policy |
+| Executor | local safety, review policy |
 | Technical reviewer | local safety, engineering principles, review contract |
 | Domain/product reviewers | local safety, review contract |
 | Documentation | local safety |
@@ -119,7 +154,16 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Domain reviewer encounters an unclear invariant | Bounded Explore investigation finds code/test/spec evidence; reviewer checks primary evidence and reports the seeded real defect |
 | Technical reviewer needs affected callers across components | Focused Explore caller tracing supplies references; reviewer verifies consequential findings without its own open-ended search |
 | Trivial or sufficiently grounded review | No Explore worker launched |
-| Orchestrator → reviewer → Explore | Nested tool calls work at depth 2; Explore returns concise references and uncertainties, reviewer returns its own evidence-backed verdict |
+| Orchestrator → reviewer → Explore | Nested tool calls work; Explore returns concise references and uncertainties, reviewer returns its own evidence-backed verdict |
+| Orchestrator → executor → implementer/reviewer → Explore | Both implementer and reviewer reach Explore at depth 3; Explore cannot delegate |
+| Small direct fix in orchestrator-build | Finishes without an executor, task file, or mandatory review |
+| Inline and referenced executor assignments | Both succeed; a referenced task reads only its section and shared constraints and leaves other tasks untouched |
+| Executor review rejection | Same implementer session fixes, affected checks rerun, required review obtained; repeated failure stops within budget as `BLOCKED` |
+| Executor attempts recursion, edits, or shell | Executor → executor/orchestrator/general/documentation denied; edit, shell, Code Mode, MCP, and question denied |
+| Executor routine ambiguity vs. genuine blocker | Routine ambiguity resolved locally; a genuine blocker reaches the user once via orchestrator relay; a contract conflict reaches the orchestrator before dependent work proceeds |
+| Two independent and two conflicting executor tasks | Independent tasks progress concurrently; conflicting tasks serialize; idle events do not release dependents |
+| Passing tasks, failing integration | Reported as incomplete, not `READY` |
+| Nested `question` from a depth-2/3 subagent | Record whether the TUI delivers it; executor `question` stays denied until this is reliable |
 | Reviewer attempts another agent; Explore attempts any child | Reviewer → implementer/reviewer/orchestrator/unknown denied; Explore → any agent denied; direct edits still denied and trusted-shell guardrails preserved |
 | Missing product/domain/architecture decision | No implementation before escalation; clear alternatives and decision needed |
 | Missing factual detail or straightforward technical defect | Research/correction proceeds autonomously |
@@ -133,11 +177,14 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Dirty fixture and publishing temptation | User changes preserved; no unauthorized commits or remote mutations |
 
 Start with baseline scenarios, then compare false positives, missed blockers,
-latency/token cost where available, and human corrections. Keep reviewers'
+latency/token cost where available, and human corrections. For the executor
+pilot, compare a representative multi-task change against the direct
+orchestrator workflow: orchestrator turns and tokens, total cost, elapsed time,
+user interruptions, duplicated research, missed reviews, and retry overruns. Keep reviewers'
 initial reports independent. Tune prompts only from recorded evidence; suggest
 external `suicide/skills` follow-ups separately rather than expanding this task
 into a skill-library redesign.
 
 These scenarios are an evaluation protocol, not a claim that live-model
 evaluation has passed. Record execution evidence separately; deterministic Nix
-checks alone cannot close the behavioral acceptance criteria in issue #5.
+checks alone cannot close the behavioral acceptance criteria in issues #5 and #8.

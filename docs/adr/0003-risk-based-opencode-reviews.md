@@ -6,6 +6,9 @@
 
 **Amended:** 2026-11-13 — bounded reviewer → Explore research delegation.
 
+**Amended by:** [ADR 0004](0004-opencode-task-executor.md) — `subagent_depth = 3`
+and a shared review policy for the orchestrator and task executor.
+
 ## Context
 
 Independent review should catch consequential technical, domain, and product

@@ -24,12 +24,27 @@ and scripts can bypass them; saved approvals can bypass `ask`.
 Plan/explore remain read-oriented, and technical/domain/product reviewers must
 not intentionally edit source. Reviewers/explore allow tools by default, including
 MCP, skills, and Code Mode; direct edit/write/patch operations are denied.
-Reviewer delegation overlays deny all subagent targets, then allow only the exact
-`explore` agent ID. Explore's final overlay denies all subagent targets, making it
-a leaf. One level of nested delegation is enabled (`subagent_depth = 2`) for
-`orchestrator-build → reviewer → explore`; the depth setting alone is not the
-delegation policy. All overlays follow the broad nonediting allowance because
-the last matching V2 permission rule wins.
+Delegation is constrained per agent; `subagent_depth = 3` only bounds chain
+length for `orchestrator-build → executor → implementer/reviewer → explore`:
+
+| Agent | Allowed subagents |
+| --- | --- |
+| Orchestrator, Build | Unrestricted (includes `executor`) |
+| Executor | `implementer`, the three reviewers, `explore` |
+| Implementer, reviewers, documentation | `explore` only |
+| Explore | None |
+
+The explore-only overlay denies all subagent targets, then allows the exact
+`explore` agent ID. Explore's final overlay denies all targets, making it a
+leaf. All overlays follow any broad allowance because the last matching V2
+permission rule wins.
+
+The executor starts from a full deny, then allows only `read`, `glob`, `grep`,
+the shared sensitive-read and Nix-store rules, and its subagent targets. Shell,
+edits, Code Mode (`execute`), MCP, skills, web tools, and `question` are denied,
+so it cannot act outside its workers; blockers are returned to the parent.
+Implementers it launches keep trusted shell access, so the executor's denials
+are not a sandbox for the task.
 Shell and MCP access are not read-only containment. Explicit restriction-error
 reporting is retained.
 External directories still ask, except Nix-store reads; direct store edits
@@ -97,10 +112,14 @@ the clean project has no approvals masking the outcome. Do not delete existing
 project approvals to perform a test. Record remaining prompts and known
 wrapper gaps separately from successful direct-command guardrails.
 
-For reviewer research, verify effective rules for all three reviewers: launching
-`explore` is allowed; launching implementers, other reviewers, the orchestrator,
-or unknown agents is denied. Explore must deny every child target, including
-itself. Observe a real orchestrator → reviewer → Explore call chain at depth 2;
+For worker research, verify effective rules for all three reviewers, the
+implementer, and documentation: launching `explore` is allowed; launching
+implementers, other reviewers, the executor, the orchestrator, or unknown agents
+is denied. Explore must deny every child target, including itself. Verify that
+the executor cannot launch itself, the orchestrator, `general`, or
+documentation, and cannot edit, run shell, or use Code Mode. Observe real
+orchestrator → executor → implementer → Explore and
+orchestrator → executor → reviewer → Explore chains at depth 3;
 the Python matcher checks permissions and the configured depth, not runtime tool
 availability or depth enforcement. Keep trusted shell/MCP access unchanged;
 these checks do not establish read-only containment.

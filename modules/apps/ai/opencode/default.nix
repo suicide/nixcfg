@@ -4,12 +4,15 @@
     testConfig = pkgs.writeText "opencode-permissions.json" (builtins.toJSON {
       permissions = permissions.shared;
       agents = {
-        codereviewer.permissions = permissions.nonEditing ++ permissions.reviewerDelegation;
-        domainreviewer.permissions = permissions.nonEditing ++ permissions.reviewerDelegation;
-        productreviewer.permissions = permissions.nonEditing ++ permissions.reviewerDelegation;
+        codereviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;
+        domainreviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;
+        productreviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;
         explore.permissions = permissions.nonEditing ++ permissions.researchDelegation;
+        implementer.permissions = permissions.exploreOnlyDelegation;
+        documentation.permissions = permissions.exploreOnlyDelegation;
+        executor.permissions = permissions.executor;
       };
-      experimental.subagent_depth = 2;
+      experimental.subagent_depth = 3;
     });
   in {
     checks.opencode-permissions =
@@ -123,6 +126,7 @@
             productreviewer = ./agents/productreviewer.md;
             documentation = ./agents/documentation.md;
             implementer = ./agents/implementer.md;
+            executor = ./agents/executor.md;
             orchestrator-build = ./agents/orchestrator-build.md;
           };
 
@@ -139,13 +143,16 @@
             ];
 
             agents = {
-              codereviewer.permissions = permissions.nonEditing ++ permissions.reviewerDelegation;
-              domainreviewer.permissions = permissions.nonEditing ++ permissions.reviewerDelegation;
-              productreviewer.permissions = permissions.nonEditing ++ permissions.reviewerDelegation;
+              codereviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;
+              domainreviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;
+              productreviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;
               explore = {
                 description = "Read-only repository and technical research. Use for locating unfamiliar code, tracing dependencies or execution paths, investigating architecture, and answering questions requiring iterative or multi-file discovery. Returns concise findings with file paths, key references, and uncertainties.";
                 permissions = permissions.nonEditing ++ permissions.researchDelegation;
               };
+              implementer.permissions = permissions.exploreOnlyDelegation;
+              documentation.permissions = permissions.exploreOnlyDelegation;
+              executor.permissions = permissions.executor;
               plan = {
                 color = "#fab283";
               };
@@ -176,7 +183,8 @@
 
             experimental = {
               todo = true;
-              subagent_depth = 2;
+              # orchestrator-build -> executor -> implementer/reviewer -> explore
+              subagent_depth = 3;
             };
           };
 

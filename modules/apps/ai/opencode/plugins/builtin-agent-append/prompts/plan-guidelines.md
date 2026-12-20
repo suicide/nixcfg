@@ -18,11 +18,17 @@
   component boundaries make the design easier to understand, test, or change.
   For routine changes, a short rationale is enough.
 - Keep small changes together. Break complex work into cohesive, independently
-  verifiable tasks with a deliverable and a focused check for each. In the plan,
-  group tasks that can run safely in parallel and show what must happen before
-  and after each group. Call out shared files or resources that require
-  sequencing and how to integrate and verify the result. Choose design
-  boundaries for maintainability rather than to create parallel work.
+  verifiable tasks. Give each task a short identifier (`T1`, `T2`, ...), an
+  outcome, acceptance criteria, a focused check, and its dependencies. In the
+  plan, group tasks that can run safely in parallel and show what must happen
+  before and after each group. Call out shared files or resources that require
+  sequencing and the integration checks for the combined result. Leave local
+  implementation choices to the worker. Choose design boundaries for
+  maintainability rather than to create parallel work.
+- Write each task so a worker without this conversation can execute it from the
+  task section plus the plan's shared constraints. When the plan must persist
+  for resumable work, say so; Plan stays read-only and an authorized writer
+  saves it.
 - For high-risk migrations or repeated patterns, plan early verification of a
   representative slice before scaling. Leave implementation and integration runs
   to the execution agent.

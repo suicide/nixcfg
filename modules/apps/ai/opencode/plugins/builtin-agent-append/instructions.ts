@@ -4,6 +4,7 @@ import localSafety from "./prompts/local-safety.md" with { type: "text" }
 import engineeringPrinciples from "./prompts/engineering-principles.md" with { type: "text" }
 import implementationMethod from "./prompts/implementation-method.md" with { type: "text" }
 import reviewContract from "./prompts/review-contract.md" with { type: "text" }
+import reviewPolicy from "./prompts/review-policy.md" with { type: "text" }
 
 export interface Instruction {
   readonly text: string
@@ -32,6 +33,7 @@ export const INSTRUCTIONS = {
   "engineering-principles": loadInstruction("engineering-principles", engineeringPrinciples),
   "implementation-method": loadInstruction("implementation-method", implementationMethod),
   "review-contract": loadInstruction("review-contract", reviewContract),
+  "review-policy": loadInstruction("review-policy", reviewPolicy),
   "build-guidelines": loadInstruction("build-guidelines", buildGuidelines),
   "plan-guidelines": loadInstruction("plan-guidelines", planGuidelines),
 } as const satisfies Readonly<Record<string, Instruction>>
@@ -46,7 +48,8 @@ export const AGENT_INSTRUCTIONS = {
   build: ["local-safety", "engineering-principles", "implementation-method", "build-guidelines"],
   plan: ["local-safety", "plan-guidelines"],
   implementer: ["local-safety", "engineering-principles", "implementation-method"],
-  "orchestrator-build": ["local-safety", "engineering-principles"],
+  "orchestrator-build": ["local-safety", "engineering-principles", "review-policy"],
+  executor: ["local-safety", "review-policy"],
   codereviewer: ["local-safety", "engineering-principles", "review-contract"],
   domainreviewer: ["local-safety", "review-contract"],
   productreviewer: ["local-safety", "review-contract"],

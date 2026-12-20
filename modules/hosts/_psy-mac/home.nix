@@ -94,6 +94,9 @@ in {
           implementer = {
             model = lightweightModel;
           };
+          executor = {
+            model = lightweightModel;
+          };
         };
       };
     };

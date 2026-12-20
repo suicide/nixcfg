@@ -35,6 +35,17 @@ EXPLORE = [
 ]
 REVIEWERS = ("codereviewer", "domainreviewer", "productreviewer")
 NON_EDITING = ("explore", *REVIEWERS)
+EXPLORE_ONLY = (*REVIEWERS, "implementer", "documentation")
+EXECUTOR_TARGETS = ("implementer", *REVIEWERS, "explore")
+OTHER_TARGETS = (
+    "executor",
+    "orchestrator-build",
+    "general",
+    "build",
+    "plan",
+    "unknown",
+    "explore/unknown",
+)
 
 
 def matches(pattern, value):
@@ -159,7 +170,7 @@ class Permissions(unittest.TestCase):
         self.assert_shell(["git stash push -m example", "git log --grep=push"], "ask")
 
     def test_boundaries(self):
-        for agent in ("build", *NON_EDITING):
+        for agent in ("build", *NON_EDITING, "implementer", "documentation", "executor"):
             for action, resource, expected in [
                 ("external_directory", "/nix/store/*", "allow"),
                 ("external_directory", "/nix/store/example-source/*", "allow"),
@@ -200,40 +211,73 @@ class Permissions(unittest.TestCase):
                     self.assertEqual(effect(rules, action, "example"), "allow")
 
     def test_nested_delegation(self):
-        self.assertEqual(CONFIG["experimental"]["subagent_depth"], 2)
-        for reviewer in REVIEWERS:
-            with self.subTest(reviewer=reviewer):
+        # orchestrator-build -> executor -> implementer/reviewer -> explore
+        self.assertEqual(CONFIG["experimental"]["subagent_depth"], 3)
+        orchestrator = self.rules("orchestrator-build")
+        for target in ("executor", *EXECUTOR_TARGETS, "documentation"):
+            with self.subTest(parent="orchestrator-build", target=target):
+                self.assertEqual(effect(orchestrator, "subagent", target), "allow")
+        for target in EXECUTOR_TARGETS:
+            with self.subTest(parent="executor", target=target):
                 self.assertEqual(
-                    effect(self.rules("orchestrator-build"), "subagent", reviewer),
-                    "allow",
+                    effect(self.rules("executor"), "subagent", target), "allow"
                 )
+        for agent in EXPLORE_ONLY:
+            with self.subTest(parent=agent, target="explore"):
                 self.assertEqual(
-                    effect(self.rules(reviewer), "subagent", "explore"), "allow"
+                    effect(self.rules(agent), "subagent", "explore"), "allow"
                 )
 
-    def test_reviewer_delegation_is_research_only(self):
-        for reviewer in REVIEWERS:
+    def test_worker_delegation_is_research_only(self):
+        for agent in EXPLORE_ONLY:
+            self.assertIn("permissions", CONFIG["agents"][agent])
             for target in (
                 "implementer",
                 *REVIEWERS,
-                "orchestrator-build",
-                "general",
                 "documentation",
-                "build",
-                "plan",
-                "unknown",
-                "explore/unknown",
+                *OTHER_TARGETS,
             ):
-                with self.subTest(reviewer=reviewer, target=target):
+                with self.subTest(agent=agent, target=target):
                     self.assertEqual(
-                        effect(self.rules(reviewer), "subagent", target), "deny"
+                        effect(self.rules(agent), "subagent", target), "deny"
                     )
+
+    def test_executor_cannot_recurse_or_escalate(self):
+        rules = self.rules("executor")
+        for target in ("documentation", *OTHER_TARGETS):
+            with self.subTest(target=target):
+                self.assertEqual(effect(rules, "subagent", target), "deny")
+
+    def test_executor_coordinates_without_acting(self):
+        rules = self.rules("executor")
+        for action, resource in [
+            ("edit", "project/file"),
+            ("shell", "ls"),
+            ("shell", "git diff"),
+            ("shell", "nix flake check"),
+            ("shell", "git push"),
+            ("execute", "*"),
+            ("question", "*"),
+            ("skill", "long-running-work"),
+            ("webfetch", "https://example.com"),
+            ("websearch", "example"),
+            ("generate_image", "example/model"),
+            ("grep_app_searchGitHub", "*"),
+            ("opencode_read_mcp_resource", "example:uri"),
+            ("unknown_tool", "example"),
+        ]:
+            with self.subTest(action=action, resource=resource):
+                self.assertEqual(effect(rules, action, resource), "deny")
+        for action in ("read", "glob", "grep"):
+            with self.subTest(action=action):
+                self.assertEqual(effect(rules, action, "plan.md"), "allow")
 
     def test_explore_is_a_leaf(self):
         for target in (
             "explore",
             *REVIEWERS,
             "implementer",
+            "executor",
             "orchestrator-build",
             "general",
             "documentation",

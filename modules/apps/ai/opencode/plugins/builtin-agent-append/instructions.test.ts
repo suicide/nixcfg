@@ -78,7 +78,8 @@ const expectedRouting = {
   build: ["local-safety", "engineering-principles", "implementation-method", "build-guidelines"],
   plan: ["local-safety", "plan-guidelines"],
   implementer: ["local-safety", "engineering-principles", "implementation-method"],
-  "orchestrator-build": ["local-safety", "engineering-principles"],
+  "orchestrator-build": ["local-safety", "engineering-principles", "review-policy"],
+  executor: ["local-safety", "review-policy"],
   codereviewer: ["local-safety", "engineering-principles", "review-contract"],
   domainreviewer: ["local-safety", "review-contract"],
   productreviewer: ["local-safety", "review-contract"],
@@ -146,10 +147,27 @@ test("only reviewers receive bounded research delegation and retain judgment", (
     assert.match(text, /another reviewer's judgment/)
     assert.match(text, /Never delegate implementation, editing, further review, or orchestration/)
   }
-  for (const agent of ["build", "plan", "implementer", "orchestrator-build", "documentation", "explore", "unknown"]) {
+  for (const agent of ["build", "plan", "implementer", "orchestrator-build", "executor", "documentation", "explore", "unknown"]) {
     const text = applyAgentInstructionsToNewSystem(agent).map((part) => part.text).join("\n")
     assert.doesNotMatch(text, /Delegate only to `explore`/)
   }
+})
+
+test("only coordinators receive the review policy; the executor gets no coding methods", () => {
+  const policy = INSTRUCTIONS["review-policy"].text
+  for (const agent of ["orchestrator-build", "executor"]) {
+    const texts = applyAgentInstructionsToNewSystem(agent).map((part) => part.text)
+    assert.equal(texts.filter((text) => text === policy).length, 1)
+  }
+  for (const agent of ["build", "plan", "implementer", "codereviewer", "domainreviewer", "productreviewer", "documentation", "explore"]) {
+    const texts = applyAgentInstructionsToNewSystem(agent).map((part) => part.text)
+    assert.ok(!texts.includes(policy))
+  }
+  const executor = applyAgentInstructionsToNewSystem("executor").map((part) => part.text)
+  assert.ok(!executor.includes(INSTRUCTIONS["implementation-method"].text))
+  assert.match(policy, /two correction rounds after the initial attempt/)
+  assert.match(policy, /Do not reset the budget on redispatch/)
+  assert.match(policy, /A skipped review is not a pass/)
 })
 
 function applyAgentInstructionsToNewSystem(agent: string): ContextPart[] {

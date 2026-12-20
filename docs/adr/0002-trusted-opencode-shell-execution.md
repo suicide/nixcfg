@@ -7,7 +7,9 @@
 **Amended by:** [ADR 0003](0003-risk-based-opencode-reviews.md) moves common
 restriction reporting into selectively injected instructions and extends the
 reviewer roles, and narrows reviewer/research delegation; the trusted-shell
-permission policy remains unchanged.
+permission policy remains unchanged. [ADR 0004](0004-opencode-task-executor.md)
+raises nesting to `subagent_depth = 3` with per-agent delegation limits and
+adds a shell-denied task executor.
 
 ## Context
 

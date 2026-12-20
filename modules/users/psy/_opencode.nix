@@ -10,6 +10,7 @@
           exploreModel = museEmber;
           buildModel = deepseekFlash;
           implementerModel = buildModel;
+          executorModel = museEmber;
           generalModel = museEmber;
           reviewerModel = "openai/gpt-6.1-terra";
           docsModel = reviewerModel;
@@ -41,6 +42,9 @@
           };
           implementer = {
             model = implementerModel;
+          };
+          executor = {
+            model = executorModel;
           };
         };
       };

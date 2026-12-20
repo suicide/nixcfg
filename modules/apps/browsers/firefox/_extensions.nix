@@ -1,4 +1,6 @@
-{enabledProxy ? null}: let
+{
+  enabledProxy ? null,
+}: let
   findByTitle = title: list: let
     find = l:
       if l == []
