@@ -6,10 +6,11 @@
       settings = {
         agents = let
           deepseekFlash = "opencode-go/deepseek-v4.1-flash";
-          exploreModel = generalModel;
+          museEmber = "opencode-go/muse-ember-1.1";
+          exploreModel = museEmber;
           buildModel = deepseekFlash;
           implementerModel = buildModel;
-          generalModel = buildModel;
+          generalModel = museEmber;
           reviewerModel = "openai/gpt-6.1-terra";
           docsModel = reviewerModel;
         in {
