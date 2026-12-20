@@ -42,6 +42,11 @@ updates were frequent and dense, which made the direction hard to judge.
   communication block and batch user updates.
 - The plan footer leads with scope, what the simplest option gives up, and
   validation; complexity and ADR impact appear only when not trivial.
+- Keep each rule in one place. Scope and milestone rules live in a shared block
+  for Plan and the orchestrator; research delegation in a shared block for the
+  main agents, which delegate all non-trivial research to Explore (reviewers
+  keep their restrained single-delegation rule); ADR ownership in local safety.
+  Role prompts hold only role-specific rules.
 
 ## Consequences
 

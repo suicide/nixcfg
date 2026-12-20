@@ -6,6 +6,8 @@ import implementationMethod from "./prompts/implementation-method.md" with { typ
 import reviewContract from "./prompts/review-contract.md" with { type: "text" }
 import reviewPolicy from "./prompts/review-policy.md" with { type: "text" }
 import communication from "./prompts/communication.md" with { type: "text" }
+import research from "./prompts/research.md" with { type: "text" }
+import scope from "./prompts/scope.md" with { type: "text" }
 
 export interface Instruction {
   readonly text: string
@@ -36,6 +38,8 @@ export const INSTRUCTIONS = {
   "review-contract": loadInstruction("review-contract", reviewContract),
   "review-policy": loadInstruction("review-policy", reviewPolicy),
   communication: loadInstruction("communication", communication),
+  research: loadInstruction("research", research),
+  scope: loadInstruction("scope", scope),
   "build-guidelines": loadInstruction("build-guidelines", buildGuidelines),
   "plan-guidelines": loadInstruction("plan-guidelines", planGuidelines),
 } as const satisfies Readonly<Record<string, Instruction>>
@@ -47,10 +51,10 @@ type InstructionID = keyof typeof INSTRUCTIONS
  * needs it; unknown agents deliberately receive no additional instructions.
  */
 export const AGENT_INSTRUCTIONS = {
-  build: ["local-safety", "engineering-principles", "implementation-method", "build-guidelines", "communication"],
-  plan: ["local-safety", "plan-guidelines", "communication"],
+  build: ["local-safety", "engineering-principles", "implementation-method", "research", "build-guidelines", "communication"],
+  plan: ["local-safety", "scope", "research", "plan-guidelines", "communication"],
   implementer: ["local-safety", "engineering-principles", "implementation-method"],
-  "orchestrator-build": ["local-safety", "engineering-principles", "review-policy", "communication"],
+  "orchestrator-build": ["local-safety", "engineering-principles", "scope", "research", "review-policy", "communication"],
   executor: ["local-safety", "review-policy"],
   codereviewer: ["local-safety", "engineering-principles", "review-contract"],
   domainreviewer: ["local-safety", "review-contract"],

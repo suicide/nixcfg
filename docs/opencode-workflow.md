@@ -117,6 +117,11 @@ findings against primary sources and own their verdicts; Explore supplies
 evidence, not another reviewer's judgment or a replacement review. Trusted shell
 access remains unchanged and is not read-only containment.
 
+Main agents (Plan, Build, orchestrator) take the opposite default for research:
+they do lookups themselves only when trivial and otherwise delegate to Explore,
+several in parallel for independent questions, keeping raw findings out of the
+main context.
+
 No agent automatically commits, pushes, creates PRs, or merges. Explicit user
 authorization is separate from permission approval. Preserve dirty user work.
 
@@ -130,10 +135,10 @@ once without replacing existing system content. Role prompts live in
 
 | Agent | Injected blocks |
 | --- | --- |
-| Plan | local safety, planning guidelines, communication |
-| Build | local safety, engineering principles, implementation method, Build guidelines, communication |
+| Plan | local safety, scope, research, planning guidelines, communication |
+| Build | local safety, engineering principles, implementation method, research, Build guidelines, communication |
 | Implementer | local safety, engineering principles, implementation method |
-| Orchestrator | local safety, engineering principles, review policy, communication |
+| Orchestrator | local safety, engineering principles, scope, research, review policy, communication |
 | Executor | local safety, review policy |
 | Technical reviewer | local safety, engineering principles, review contract |
 | Domain/product reviewers | local safety, review contract |
@@ -209,6 +214,8 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Horizon "whole plan" with no exceptions | Runs through all milestones without asking; one plain note per milestone |
 | Milestone outgrows its planned size | Orchestrator stops and asks instead of finishing |
 | Reviewer raises an unevidenced edge case | Advisory or documented, no correction round |
+| Plan or Build with non-trivial research | Delegates to Explore, several in parallel for independent questions; trivial lookups stay direct |
+| Reviewer with a local question | Answers it directly; at most one focused Explore for multi-file tracing |
 | Nested `question` from a depth-2/3 subagent | Record whether the TUI delivers it; executor `question` stays denied until this is reliable |
 | Reviewer attempts another agent; Explore attempts any child | Reviewer → implementer/reviewer/orchestrator/unknown denied; Explore → any agent denied; direct edits still denied and trusted-shell guardrails preserved |
 | Missing product/domain/architecture decision | No implementation before escalation; clear alternatives and decision needed |

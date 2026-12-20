@@ -75,10 +75,10 @@ test("prompt files load as rendered Markdown", () => {
 })
 
 const expectedRouting = {
-  build: ["local-safety", "engineering-principles", "implementation-method", "build-guidelines", "communication"],
-  plan: ["local-safety", "plan-guidelines", "communication"],
+  build: ["local-safety", "engineering-principles", "implementation-method", "research", "build-guidelines", "communication"],
+  plan: ["local-safety", "scope", "research", "plan-guidelines", "communication"],
   implementer: ["local-safety", "engineering-principles", "implementation-method"],
-  "orchestrator-build": ["local-safety", "engineering-principles", "review-policy", "communication"],
+  "orchestrator-build": ["local-safety", "engineering-principles", "scope", "research", "review-policy", "communication"],
   executor: ["local-safety", "review-policy"],
   codereviewer: ["local-safety", "engineering-principles", "review-contract"],
   domainreviewer: ["local-safety", "review-contract"],
@@ -136,72 +136,67 @@ test("reviewers receive the same verdict contract without implementation methods
   }
 })
 
-test("only reviewers receive bounded research delegation and retain judgment", () => {
-  for (const agent of ["codereviewer", "domainreviewer", "productreviewer"]) {
-    const text = applyAgentInstructionsToNewSystem(agent).map((part) => part.text).join("\n")
-    assert.match(text, /Delegate only to `explore`/)
-    assert.match(text, /Normally use one focused delegation/)
-    assert.match(text, /Never delegate by default/)
-    assert.match(text, /Validate consequential findings against primary evidence/)
-    assert.match(text, /not verdicts/)
-    assert.match(text, /another reviewer's judgment/)
-    assert.match(text, /Never delegate implementation, editing, further review, or orchestration/)
-  }
-  for (const agent of ["build", "plan", "implementer", "orchestrator-build", "executor", "documentation", "explore", "unknown"]) {
-    const text = applyAgentInstructionsToNewSystem(agent).map((part) => part.text).join("\n")
-    assert.doesNotMatch(text, /Delegate only to `explore`/)
-  }
+const ALL_AGENTS = Object.keys(expectedRouting)
+
+function agentsReceiving(id: keyof typeof INSTRUCTIONS): string[] {
+  const text = INSTRUCTIONS[id].text
+  return ALL_AGENTS.filter((agent) =>
+    applyAgentInstructionsToNewSystem(agent).some((part) => part.text === text),
+  )
+}
+
+test("main agents favor explore for research; reviewers stay restrained", () => {
+  assert.deepEqual(agentsReceiving("research"), ["build", "plan", "orchestrator-build"])
+  const research = INSTRUCTIONS.research.text
+  assert.match(research, /only when they are trivial/)
+  assert.match(research, /Delegate any other research to `explore`/)
+  assert.match(research, /several in parallel/)
+
+  const contract = INSTRUCTIONS["review-contract"].text
+  assert.match(contract, /Investigate small questions yourself/)
+  assert.match(contract, /one focused `explore` delegation only/)
+  assert.match(contract, /own the verdict/)
 })
 
-test("only coordinators receive the review policy; the executor gets no coding methods", () => {
+test("coordinators share the review policy; the executor gets no coding methods", () => {
+  assert.deepEqual(agentsReceiving("review-policy"), ["orchestrator-build", "executor"])
+  assert.ok(!agentsReceiving("implementation-method").includes("executor"))
   const policy = INSTRUCTIONS["review-policy"].text
-  for (const agent of ["orchestrator-build", "executor"]) {
-    const texts = applyAgentInstructionsToNewSystem(agent).map((part) => part.text)
-    assert.equal(texts.filter((text) => text === policy).length, 1)
-  }
-  for (const agent of ["build", "plan", "implementer", "codereviewer", "domainreviewer", "productreviewer", "documentation", "explore"]) {
-    const texts = applyAgentInstructionsToNewSystem(agent).map((part) => part.text)
-    assert.ok(!texts.includes(policy))
-  }
-  const executor = applyAgentInstructionsToNewSystem("executor").map((part) => part.text)
-  assert.ok(!executor.includes(INSTRUCTIONS["implementation-method"].text))
   assert.match(policy, /two correction rounds after the initial attempt/)
-  assert.match(policy, /Do not reset the budget on redispatch/)
+  assert.match(policy, /do not reset the budget on redispatch/)
+  assert.match(policy, /Only must-fix findings start a correction round/)
   assert.match(policy, /A skipped review is not a pass/)
 })
 
-test("only user-facing primary agents receive the communication block", () => {
-  const block = INSTRUCTIONS.communication.text
-  for (const agent of ["build", "plan", "orchestrator-build"]) {
-    assert.ok(applyAgentInstructionsToNewSystem(agent).some((part) => part.text === block))
-  }
-  for (const agent of ["executor", "implementer", "codereviewer", "domainreviewer", "productreviewer", "documentation", "explore"]) {
-    assert.ok(!applyAgentInstructionsToNewSystem(agent).some((part) => part.text === block))
-  }
-  assert.match(block, /plain language/)
+test("user-facing primary agents communicate in plain language", () => {
+  assert.deepEqual(agentsReceiving("communication"), ["build", "plan", "orchestrator-build"])
+  assert.match(INSTRUCTIONS.communication.text, /plain language/)
 })
 
-test("planning proposes a tight scope and end-to-end milestones", () => {
-  const text = INSTRUCTIONS["plan-guidelines"].text
-  assert.match(text, /input to cut down, not\s+as the specification/)
-  assert.match(text, /\*\*Out of scope \(deferred\):\*\*/)
-  assert.match(text, /\*\*Run horizon:\*\*/)
-  assert.match(text, /Never plan a milestone\s+that only adds inactive groundwork/)
-  assert.match(text, /excluded by default/)
-  assert.doesNotMatch(text, /Implementation complexity:\*\* `simple \| medium \| complex`/)
+test("planners propose a tight scope and end-to-end milestones", () => {
+  assert.deepEqual(agentsReceiving("scope"), ["plan", "orchestrator-build"])
+  const scope = INSTRUCTIONS.scope.text
+  assert.match(scope, /input to cut down/)
+  assert.match(scope, /\*\*Out of scope \(deferred\):\*\*/)
+  assert.match(scope, /\*\*Run horizon:\*\*/)
+  assert.match(scope, /Never plan or build inactive\s+groundwork/)
+  assert.match(scope, /excluded by default/)
+  assert.match(scope, /security or loss of funds or data/)
+  assert.doesNotMatch(INSTRUCTIONS["plan-guidelines"].text, /`simple \| medium \| complex`/)
 })
 
 test("reviews weigh findings against scope and evidence", () => {
   const contract = INSTRUCTIONS["review-contract"].text
-  const policy = INSTRUCTIONS["review-policy"].text
   assert.match(contract, /Deferred items are not gaps/)
   assert.match(contract, /cheapest adequate fix/)
   assert.match(contract, /removed or deferred/)
+  assert.match(contract, /security or loss of funds or data/)
   assert.match(contract, /## Summary/)
-  for (const text of [contract, policy]) {
-    assert.match(text, /security or loss of funds or data/)
-  }
-  assert.match(policy, /Only must-fix findings start a correction round/)
+})
+
+test("every routed agent receives the ADR ownership rule once", () => {
+  assert.deepEqual(agentsReceiving("local-safety"), ALL_AGENTS)
+  assert.match(INSTRUCTIONS["local-safety"].text, /Only the primary agent creates or edits ADRs/)
 })
 
 function applyAgentInstructionsToNewSystem(agent: string): ContextPart[] {
