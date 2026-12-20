@@ -22,6 +22,7 @@
       config = lib.mkIf cfg.enable {
         programs.antigravity-cli = {
           enable = cfg.enable;
+          mutableSettings = true;
 
           settings = {
             context = {
