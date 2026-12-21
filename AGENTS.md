@@ -17,6 +17,15 @@ ChatGPT, etc.) interacting with this repository.
    - Never commit plaintext secrets.
    - Always check if a file is a SOPS secret file before reading or editing
      (look for `.sops.yaml` or `.yaml` files with encrypted data).
+5. **Commits**:
+   - When explicitly asked to commit, use Conventional Commits
+     (`type(scope): summary`).
+   - Format commit messages with a short subject line, a blank line before the
+     body, and body lines wrapped at about 72 characters.
+   - Explain what changed and why in the commit body when the subject alone is
+     insufficient.
+   - Reference relevant issues or pull requests when known; do not invent
+     references.
 
 ## Tooling
 
