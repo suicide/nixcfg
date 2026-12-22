@@ -43,13 +43,24 @@
       cfg = config.__cfg.opencode;
       permissions = import ./_permissions.nix;
 
+      baseOpencode =
+        if cfg.source == "llm-agents"
+        then inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
+        else pkgs.opencode;
+
       wrappedOpencode = pkgs.symlinkJoin {
-        name = "opencode-wrapped-${pkgs.opencode.version}";
-        paths = [pkgs.opencode];
+        name = "opencode-wrapped-${baseOpencode.version}";
+        paths = [baseOpencode];
 
         # Keep Home Manager's OpenCode version detection and schema validation
-        # working through the wrapper.
-        inherit (pkgs.opencode) version meta passthru;
+        # working through the wrapper. llm-agents has no jsonschema passthru,
+        # so validation uses the nixpkgs schema.
+        inherit (baseOpencode) version meta;
+        passthru =
+          baseOpencode.passthru
+          // {
+            jsonschema = pkgs.opencode.passthru.jsonschema;
+          };
 
         buildInputs = [pkgs.makeWrapper];
         postBuild = ''
@@ -65,9 +76,15 @@
             default = true;
             description = "Enable opencode";
           };
+          source = lib.mkOption {
+            type = lib.types.enum ["nixpkgs" "llm-agents"];
+            default = "nixpkgs";
+            description = "Where the opencode package comes from. llm-agents tracks newer releases.";
+          };
           package = lib.mkOption {
             type = lib.types.package;
             default = wrappedOpencode;
+            defaultText = lib.literalMD "wrapped package from `__cfg.opencode.source`";
             description = "The opencode package to use";
           };
           mcp = {
