@@ -86,6 +86,12 @@ serializes conflicting writes, and releases dependents only on an explicit
 `COMPLETE`, not an idle event. Passing tasks do not establish feature
 acceptance; the orchestrator runs integration checks itself.
 
+Where OpenCode is 2.6.0 or newer, the experimental `subagent_join` flag holds a
+subagent's report while anything below it is still running, so the orchestrator
+is woken once per finished executor subtree instead of on every executor idle.
+The delivered report carries the final status. Failed or interrupted turns still
+report immediately. Hosts on older OpenCode packages keep per-idle reports.
+
 Prefer the simplest design that meets the requirements and preserves existing
 guarantees. Keep logic easy to trace and split components where the boundary
 makes them easier to understand, test, or change.
@@ -207,6 +213,7 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Executor attempts recursion, edits, or shell | Executor → executor/orchestrator/general/documentation denied; edit, shell, Code Mode, MCP, and question denied |
 | Executor routine ambiguity vs. genuine blocker | Routine ambiguity resolved locally; a genuine blocker reaches the user once via orchestrator relay; a contract conflict reaches the orchestrator before dependent work proceeds |
 | Two independent and two conflicting executor tasks | Independent tasks progress concurrently; conflicting tasks serialize; idle events do not release dependents |
+| Executor with a running worker subtree | Orchestrator is woken once after the executor's subtree is idle; the report carries the final status, not a progress note |
 | Passing tasks, failing integration | Reported as incomplete, not `READY` |
 | Large AI-written issue | Plan proposes a cut-down scope with deferred items, milestones, and run horizon before any plan detail |
 | User asks a design question | Plain answer; implied requirements listed as optional extras, not built |

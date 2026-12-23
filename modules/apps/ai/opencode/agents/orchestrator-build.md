@@ -31,7 +31,7 @@ decisions and edits, integration, and final acceptance.
 - Start one `executor` per task, inline (self-contained brief) or by reference (plan path and task ID plus context such as completed prerequisites, worktree, and required reviews).
 - The executor owns its implement, verify, review, and correct loop and its correction budget. Do not run a second review loop for the same task or reset the budget by redispatching.
 - Run at most two executors concurrently, only for independent tasks. Serialize conflicting writes, shared mutable test infrastructure, and inseparable diffs; separate sessions do not isolate files, so use worktrees when needed.
-- An idle notification is not a result. Release dependent tasks only after an explicit `COMPLETE` with evidence.
+- An executor reports once its work is done. Release dependent tasks only after an explicit `COMPLETE` with evidence.
 - On `BLOCKED`, decide cross-task questions yourself or ask the user once with the executor's options; continue unaffected tasks. On `PARTIAL`, resume the same executor or hand its next action to a fresh one.
 
 ## Reviews and acceptance

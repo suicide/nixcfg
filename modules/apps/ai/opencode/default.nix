@@ -54,12 +54,25 @@
 
         # Keep Home Manager's OpenCode version detection and schema validation
         # working through the wrapper. llm-agents has no jsonschema passthru,
-        # so validation uses the nixpkgs schema.
+        # so validation uses the nixpkgs schema, with experimental flags added
+        # after nixpkgs' OpenCode allowed explicitly.
         inherit (baseOpencode) version meta;
         passthru =
           baseOpencode.passthru
           // {
-            jsonschema = pkgs.opencode.passthru.jsonschema;
+            jsonschema =
+              pkgs.opencode.passthru.jsonschema
+              // lib.optionalAttrs (lib.versionAtLeast baseOpencode.version "2.6.0") {
+                config = pkgs.writeText "opencode-config-schema.json" (
+                  builtins.toJSON (
+                    lib.recursiveUpdate
+                    (builtins.fromJSON (builtins.readFile pkgs.opencode.passthru.jsonschema.config))
+                    {
+                      properties.experimental.properties.subagent_join = {type = "boolean";};
+                    }
+                  )
+                );
+              };
           };
 
         buildInputs = [pkgs.makeWrapper];
@@ -198,11 +211,18 @@
 
             permissions = permissions.shared;
 
-            experimental = {
-              todo = true;
-              # orchestrator-build -> executor -> implementer/reviewer -> explore
-              subagent_depth = 3;
-            };
+            experimental =
+              {
+                todo = true;
+                # orchestrator-build -> executor -> implementer/reviewer -> explore
+                subagent_depth = 3;
+              }
+              // lib.optionalAttrs (lib.versionAtLeast cfg.package.version "2.6.0") {
+                # Hold a subagent's report until its whole subtree is idle, so a
+                # parent is woken once per finished child instead of on every
+                # child idle.
+                subagent_join = true;
+              };
           };
 
           context = ''

@@ -32,7 +32,7 @@ state, integration, and acceptance.
    Count correction rounds across the whole task. Report findings that would
    add requirements as deferred options instead of correcting them.
 
-An idle notification is not a result. Wait for an explicit worker report.
+A worker reports once its work is done; an idle event alone is not a result.
 
 ## Blockers
 

@@ -4,6 +4,8 @@
 
 **Date:** 2026-12-20
 
+**Amended:** 2026-12-22 — hold subagent reports until their subtree is idle.
+
 **Amends:** [ADR 0002](0002-trusted-opencode-shell-execution.md) and
 [ADR 0003](0003-risk-based-opencode-reviews.md) — nesting depth and
 delegation scope.
@@ -38,6 +40,18 @@ See issue #8.
   the TUI.
 
 ADR 0002's trusted-shell policy is unchanged for every other agent.
+
+### Amendment 2026-12-22: hold reports until the subtree is idle
+
+- Enable OpenCode's experimental `subagent_join` flag where the package is
+  2.6.0 or newer. While it is on, a child's report is held while anything below
+  it has running background jobs, pending inbox items, or active descendants.
+  The parent is woken once per finished child subtree instead of on every child
+  idle. Failed or interrupted turns still report immediately.
+- The flag applies to every subagent at the location, so implementers and
+  reviewers also report to the executor once their own subtrees are done.
+- Hosts on older OpenCode packages keep per-idle reports, and the prompts stay
+  valid for both behaviors. The flag is experimental and may change.
 
 ## Consequences
 
