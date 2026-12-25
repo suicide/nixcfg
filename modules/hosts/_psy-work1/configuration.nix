@@ -17,6 +17,25 @@
   ];
 
   config = {
+    # Work around Chromium's Wayland GPU crash on GFX6-8 with Mesa 26.3.
+    # Remove once Brave includes https://crbug.com/588420152 and is verified.
+    nixpkgs.overlays = [
+      (final: prev: {
+        mesa = prev.mesa.overrideAttrs (old: {
+          patches =
+            (old.patches or [])
+            ++ [
+              (prev.fetchpatch {
+                name = "revert-radeonsi-gfx6-8-modifiers.patch";
+                url = "https://gitlab.freedesktop.org/mesa/mesa/-/commit/12b7b819edb4ddd3580e7e5ffe384610ae726c90.patch";
+                revert = true;
+                hash = "sha256-VJAaqgbjlfhjg++2DjG1ZXrE6o7HnZrToJBCPEBAPks=";
+              })
+            ];
+        });
+      })
+    ];
+
     # Bootloader.
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
