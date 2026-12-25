@@ -33,7 +33,7 @@
         enable = true;
       };
 
-      opencode.source = "llm-agents";
+      opencode.source = "nixpkgs";
 
       browser.librewolf.foxyproxy.enabledProxy = "new york 603";
     };
