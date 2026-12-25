@@ -18,7 +18,9 @@
 
   config = {
     # Work around Chromium's Wayland GPU crash on GFX6-8 with Mesa 26.3.
-    # Remove once Brave includes https://crbug.com/588420152 and is verified.
+    # Remove once Brave includes the upstream fix and it is verified:
+    # https://github.com/brave/brave-browser/issues/62038
+    # https://trofi.github.io/posts/355-broken-chromium-video-acceleration.html
     nixpkgs.overlays = [
       (final: prev: {
         mesa = prev.mesa.overrideAttrs (old: {
