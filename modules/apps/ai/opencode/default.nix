@@ -23,11 +23,18 @@
         touch "$out"
       '';
 
-    checks.opencode-plugin-instructions =
-      pkgs.runCommand "opencode-plugin-instructions" {
-        nativeBuildInputs = [pkgs.bun];
+    checks.opencode-agent-prompts = let
+      prompts = import ./_prompts.nix {inherit lib;};
+      promptConfig = pkgs.writeText "opencode-agent-prompts.json" (builtins.toJSON {
+        inherit (prompts) routing agents;
+        blocks = lib.genAttrs prompts.blockNames prompts.block;
+        agentFiles = map (lib.removeSuffix ".md") (builtins.attrNames (builtins.readDir ./agents));
+      });
+    in
+      pkgs.runCommand "opencode-agent-prompts" {
+        nativeBuildInputs = [pkgs.python3];
       } ''
-        bun test ${./plugins/builtin-agent-append}/instructions.test.ts
+        python ${./tests/prompts.py} < ${promptConfig}
         touch "$out"
       '';
   };
@@ -150,28 +157,15 @@
 
           validateFiles.config = true;
 
-          agents = {
-            codereviewer = ./agents/codereviewer.md;
-            domainreviewer = ./agents/domainreviewer.md;
-            productreviewer = ./agents/productreviewer.md;
-            documentation = ./agents/documentation.md;
-            implementer = ./agents/implementer.md;
-            executor = ./agents/executor.md;
-            orchestrator-build = ./agents/orchestrator-build.md;
-          };
+          # Role prompts plus shared blocks, composed at build time. Plan and
+          # Build keep their built-in permissions and mode instructions.
+          agents = (import ./_prompts.nix {inherit lib;}).agents;
 
           commands = {
             commitmsg = ./commands/commitmsg.md;
           };
 
           settings = {
-            # Interpolate the path instead of using `toString`: interpolation
-            # keeps the store reference, so `nix-gc` cannot delete the plugin
-            # while this Home Manager generation is active.
-            plugins = [
-              "${./plugins/builtin-agent-append}"
-            ];
-
             agents = {
               codereviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;
               domainreviewer.permissions = permissions.nonEditing ++ permissions.exploreOnlyDelegation;

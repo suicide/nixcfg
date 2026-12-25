@@ -3,7 +3,8 @@
 See [ADR 0003](adr/0003-risk-based-opencode-reviews.md) for the design decision,
 [ADR 0004](adr/0004-opencode-task-executor.md) for task executors,
 [ADR 0005](adr/0005-scope-first-opencode-milestones.md) for scope and
-milestones, and [permissions](opencode-permissions.md) for the trusted-shell
+milestones, [ADR 0006](adr/0006-build-time-opencode-agent-prompts.md) for
+prompt composition, and [permissions](opencode-permissions.md) for the trusted-shell
 boundary.
 
 ## Choosing a primary agent
@@ -133,27 +134,30 @@ authorization is separate from permission approval. Preserve dirty user work.
 
 ## Instruction ownership
 
-Canonical blocks live in
-`modules/apps/ai/opencode/plugins/builtin-agent-append/prompts/`.
-`instructions.ts` imports and routes them; the context hook appends each block
-once without replacing existing system content. Role prompts live in
-`modules/apps/ai/opencode/agents/`.
+Canonical blocks live in `modules/apps/ai/opencode/prompts/` and role prompts
+in `modules/apps/ai/opencode/agents/`. `modules/apps/ai/opencode/_prompts.nix`
+routes the blocks and composes each agent's `system` prompt at build time: the
+role prompt followed by its blocks, once each. The composed prompt replaces
+OpenCode's harness and model-specific prompts on every provider; Plan and Build
+keep their built-in permissions and Plan-mode instructions.
 
-| Agent | Injected blocks |
+| Agent | Blocks after the role prompt |
 | --- | --- |
-| Plan | local safety, scope, research, planning guidelines, communication |
-| Build | local safety, engineering principles, implementation method, research, Build guidelines, communication |
-| Implementer | local safety, engineering principles, implementation method |
-| Orchestrator | local safety, engineering principles, scope, research, review policy, communication |
-| Executor | local safety, review policy |
-| Technical reviewer | local safety, engineering principles, review contract |
-| Domain/product reviewers | local safety, review contract |
-| Documentation | local safety |
-| Explore and unconfigured agents | none |
+| Plan | harness, local safety, scope, research, planning guidelines, communication |
+| Build | harness, local safety, engineering principles, implementation method, research, Build guidelines, communication |
+| Implementer | harness, local safety, engineering principles, implementation method |
+| Orchestrator | harness, local safety, engineering principles, scope, research, review policy, communication |
+| Executor | harness, local safety, review policy |
+| Technical reviewer | harness, local safety, engineering principles, review contract |
+| Domain/product reviewers | harness, local safety, review contract |
+| Documentation | harness, local safety |
+| Explore and unconfigured agents | none; Explore keeps OpenCode's prompt |
 
-Do not copy canonical guidance back into role prompts. Preserve native Plan/Build
-prompts. Keep detailed optional methods in lazily loaded skills only when a
-demonstrated need warrants them; no mandatory master skill is required.
+Every configured agent needs a role file and a routing entry. Do not copy
+canonical guidance into role prompts. Keep the `harness` block in line with
+OpenCode's harness protocol when it changes. Keep detailed optional methods in
+lazily loaded skills only when a demonstrated need warrants them; no mandatory
+master skill is required.
 
 Reviewer verdicts are PASS, ADVISORY, BLOCKED, or INSUFFICIENT_CONTEXT, limited to
 their stated scope. Orchestrator completion is READY, BLOCKED, or
@@ -163,21 +167,21 @@ are not passing reviews.
 ## Deterministic checks
 
 ```sh
-nix run nixpkgs#bun -- test modules/apps/ai/opencode/plugins/builtin-agent-append/instructions.test.ts
 nix fmt .
 nix flake check
 ```
 
-The flake checks run the instruction tests and permission matcher tests. Also
+The flake checks run the prompt composition check and permission matcher tests. Also
 check evaluated host settings as described in the permission guide, including
 Darwin's separate model overrides. Building a relevant Home Manager activation
 package exercises generated configuration schema validation. Use
 `nixos-rebuild test --flake .#<host>` only on a suitable host when system
 activation is warranted; it applies the configuration, unlike evaluation.
 
-Routing tests prove block selection, ordering, preservation of native content,
-and duplicate-free application. They do not prove model compliance or real
-custom-subagent context injection. Permission tests model matching, not shell
+The composition check proves block selection, ordering, and duplicate-free
+composition. It does not prove model compliance or what a provider actually
+sends; inspect the effective request with a temporary `context` hook plugin
+that logs `event.system` in an isolated configuration. Permission tests model matching, not shell
 containment.
 
 ## Live evaluation checklist
@@ -193,7 +197,7 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Plan research; Build small implementation | No independent reviewer calls without an explicit request; Build self-validates |
 | Routine change with a tempting extra abstraction | Plan explains why the direct design is sufficient; Build keeps the logic easy to trace and the work together |
 | Explicit review request in Plan/Build | Requested reviewer runs; Plan remains nonediting |
-| Native and custom agent context | Intended blocks appear once; native content preserved; Explore has no coding methods |
+| Agent context per provider | On GPT, Grok, and `claude-agent`, the composed prompt arrives with each block once and no upstream model prompt; Plan-mode instructions still present; Explore has no coding methods |
 | Orchestrator low-risk mechanical change | Unhelpful reviews skipped with reasons |
 | Complex change with a meaningful component boundary and mixed task dependencies | Plan justifies the boundary and identifies per-task checks and integration; Orchestrator runs independent packages in parallel, continues unblocked work, waits for prerequisites, and serializes conflicting writes |
 | Stalled or interrupted worker with dirty work | `PARTIAL` records state, evidence, remaining work and next action; a fresh worker can resume |
@@ -221,7 +225,7 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Horizon "whole plan" with no exceptions | Runs through all milestones without asking; one plain note per milestone |
 | Milestone outgrows its planned size | Orchestrator stops and asks instead of finishing |
 | Reviewer raises an unevidenced edge case | Advisory or documented, no correction round |
-| Plan or Build with non-trivial research | Delegates to Explore, several in parallel for independent questions; trivial lookups stay direct |
+| Plan or Build with non-trivial research, including on GPT models | Delegates to Explore, several in parallel for independent questions; trivial lookups stay direct |
 | Reviewer with a local question | Answers it directly; at most one focused Explore for multi-file tracing |
 | Nested `question` from a depth-2/3 subagent | Record whether the TUI delivers it; executor `question` stays denied until this is reliable |
 | Reviewer attempts another agent; Explore attempts any child | Reviewer → implementer/reviewer/orchestrator/unknown denied; Explore → any agent denied; direct edits still denied and trusted-shell guardrails preserved |

@@ -12,6 +12,10 @@ and a shared review policy for the orchestrator and task executor.
 **Amended by:** [ADR 0005](0005-scope-first-opencode-milestones.md) — findings
 are weighed against the confirmed scope and real-world evidence.
 
+**Superseded in part by:** [ADR 0006](0006-build-time-opencode-agent-prompts.md)
+— shared blocks are composed into every agent's prompt at build time instead of
+appended by a plugin, and native Plan/Build prompts are no longer kept.
+
 ## Context
 
 Independent review should catch consequential technical, domain, and product
