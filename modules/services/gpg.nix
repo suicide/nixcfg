@@ -14,7 +14,8 @@
         services.gpg-agent = {
           enable = true;
 
-          defaultCacheTtl = 7200;
+          defaultCacheTtl = 28800; # 8 hours
+          maxCacheTtl = 28800; # 8 hours
 
           enableZshIntegration = true;
 
