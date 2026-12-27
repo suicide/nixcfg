@@ -15,7 +15,7 @@
           enable = true;
 
           defaultCacheTtl = 28800; # 8 hours
-          maxCacheTtl = 28800; # 8 hours
+          maxCacheTtl = 86400; # 24 hours
 
           enableZshIntegration = true;
 
