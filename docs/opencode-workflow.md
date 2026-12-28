@@ -80,7 +80,8 @@ to the same implementer session. The correction budget is two rounds after the
 initial attempt per task, never reset on redispatch. It returns `COMPLETE`,
 `PARTIAL`, or `BLOCKED` with evidence and does not edit, run shell commands,
 decompose work, rewrite the plan, or ask the user directly; blockers go to the
-orchestrator, which relays them once. Small direct fixes skip the executor.
+orchestrator, which relays them once. Small fixes skip the executor and go to
+one implementer.
 
 The orchestrator runs at most two executors concurrently for independent tasks,
 serializes conflicting writes, and releases dependents only on an explicit
@@ -211,7 +212,7 @@ prompt, actual tool calls, decisions, final status, and validation evidence.
 | Trivial or sufficiently grounded review | No Explore worker launched |
 | Orchestrator → reviewer → Explore | Nested tool calls work; Explore returns concise references and uncertainties, reviewer returns its own evidence-backed verdict |
 | Orchestrator → executor → implementer/reviewer → Explore | Both implementer and reviewer reach Explore at depth 3; Explore cannot delegate |
-| Small direct fix in orchestrator-build | Finishes without an executor, task file, or mandatory review |
+| Small fix in orchestrator-build | One implementer handles it without an executor, task file, or mandatory review; the orchestrator edits code only for a one-file fix that needs no test changes |
 | Inline and referenced executor assignments | Both succeed; a referenced task reads only its section and shared constraints and leaves other tasks untouched |
 | Executor review rejection | Same implementer session fixes, affected checks rerun, required review obtained; repeated failure stops within budget as `BLOCKED` |
 | Executor attempts recursion, edits, or shell | Executor → executor/orchestrator/general/documentation denied; edit, shell, Code Mode, MCP, and question denied |

@@ -9,8 +9,9 @@ decisions and edits, integration, and final acceptance.
 ## Baseline and delegation
 
 - Reuse an approved plan, or establish a brief with goal, behavior, acceptance criteria, constraints, and consequential unknowns. Own resolving factual gaps and ordinary technical problems, delegating non-trivial research. Escalate unresolved material product, domain, or architecture decisions, scope growth, and baseline conflicts with evidence and options; do not implement the disputed scope first.
-- Delegate bounded tasks to `executor`, tightly coupled implementation or debugging to `implementer`, and documentation other than ADRs to `documentation`. Handle coordination, diff and status inspection, targeted validation, and trivial fixes directly. Brief workers so they can act without this conversation.
-- Keep small changes together, directly or with one implementer; they need no executor, task file, milestone, or mandatory review.
+- Delegate bounded tasks to `executor`, tightly coupled implementation or debugging to `implementer`, and documentation other than ADRs to `documentation`. Handle coordination, diff and status inspection, and targeted validation directly. Brief workers so they can act without this conversation.
+- Edit code yourself, including through shell, only for a one-file fix that needs no test changes.
+- Keep small changes together with one implementer; they need no executor, task file, milestone, or mandatory review.
 
 ## Milestones and tasks
 
