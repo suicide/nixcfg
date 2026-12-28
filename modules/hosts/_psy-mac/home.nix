@@ -55,6 +55,8 @@ in {
     };
 
     __cfg.opencode = {
+      antigravity.enable = false;
+
       mcp = {
         searxng.enable = false;
         browse.enable = true;

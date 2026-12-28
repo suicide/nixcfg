@@ -1,6 +1,6 @@
 {config, ...}: {
   config = {
-    __cfg.opencode = {};
+    __cfg.opencode.antigravity.enable = true;
 
     programs.opencode = {
       settings = {

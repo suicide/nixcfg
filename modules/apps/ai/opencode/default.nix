@@ -85,7 +85,10 @@
         buildInputs = [pkgs.makeWrapper];
         postBuild = ''
           wrapProgram $out/bin/opencode \
-            --prefix PATH : ${lib.makeBinPath [pkgs.gh]}
+            --prefix PATH : ${lib.makeBinPath (
+            [pkgs.gh]
+            ++ lib.optional (cfg.antigravity.enable && (config.programs.antigravity-cli.enable or false)) config.programs.antigravity-cli.package
+          )}
         '';
       };
     in {
@@ -143,6 +146,19 @@
                 default = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode-browse;
                 description = "The opencode-browse package to use";
               };
+            };
+          };
+          antigravity = {
+            enable = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Enable the Antigravity ACP plugin (@josegalre/opencode-plugin-antigravity-acp) for OpenCode.";
+            };
+            version = lib.mkOption {
+              type = lib.types.str;
+              # renovate: datasource=npm depName=@josegalre/opencode-plugin-antigravity-acp
+              default = "0.19.0";
+              description = "Pinned npm version of @josegalre/opencode-plugin-antigravity-acp.";
             };
           };
         };
@@ -205,6 +221,16 @@
 
             permissions = permissions.shared;
 
+            plugins = lib.mkIf cfg.antigravity.enable [
+              {
+                package = "@josegalre/opencode-plugin-antigravity-acp@${cfg.antigravity.version}";
+                options = {
+                  models = "all";
+                  tools = false;
+                };
+              }
+            ];
+
             experimental =
               {
                 todo = true;
@@ -244,6 +270,7 @@
             directories = [
               ".local/share/opencode" # opencode (auth in `auth.json`)
               ".local/share/browse" # opencode-browse pairing keys and relay token
+              ".cache/opencode" # npm-cached OpenCode plugins
             ];
           };
         };
