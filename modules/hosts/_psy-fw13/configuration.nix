@@ -56,6 +56,10 @@
       tlp.enable = false;
     };
 
+    # Firmware-assisted hibernation wakes immediately on kernel 7.4.0.
+    # Power off after saving the hibernation image until that path is fixed.
+    systemd.sleep.settings.Sleep.HibernateMode = "shutdown";
+
     # This value determines the NixOS release from which the default
     # settings for stateful data, like file locations and database versions
     # on your system were taken. It‘s perfectly fine and recommended to leave
